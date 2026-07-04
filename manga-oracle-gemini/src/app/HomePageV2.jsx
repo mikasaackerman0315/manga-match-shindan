@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import MangaCover from "./MangaCover";
 import { trackEvent } from "./analytics";
 import SiteHeader from "../components/SiteHeader";
+import { MangaHomeIcon } from "../components/MangaIcons";
 
 const homeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const homeSerif = "'Noto Serif JP', 'Cormorant Garamond', serif";
@@ -50,22 +51,22 @@ const heroCoverLayouts = [
 
 const featureCards = [
   {
-    icon: "ai",
+    icon: "aiSearch",
     title: "AI検索対応",
     text: "データベースだけでなく、必要に応じてAI検索も使って候補を広げます。",
   },
   {
-    icon: "heart",
+    icon: "taste",
     title: "好み分析",
     text: "ジャンル・読み味・苦手要素から、あなたの好みに近い作品を探します。",
   },
   {
-    icon: "target",
+    icon: "matchScore",
     title: "相性スコア",
     text: "作品ごとに、あなたに合いそうな理由をスコアや文章で表示します。",
   },
   {
-    icon: "book",
+    icon: "trialRead",
     title: "試し読みリンク",
     text: "気になった作品をすぐに試し読み・購入ページへ移動できます。",
   },
@@ -100,119 +101,6 @@ function LogoMark() {
   );
 }
 
-function HomeIcon({ type, className = "h-7 w-7" }) {
-  const common = {
-    className,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    "aria-hidden": true,
-  };
-
-  if (type === "ai") {
-    return (
-      <svg {...common}>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m16 16 4 4" />
-        <path d="M8.4 14 11 7.5 13.6 14" />
-        <path d="M9.4 11.8h3.2" />
-      </svg>
-    );
-  }
-
-  if (type === "heart" || type === "heart_filled") {
-    return (
-      <svg {...common} fill={type === "heart_filled" ? "currentColor" : "none"} strokeWidth={type === "heart_filled" ? 0 : 2}>
-        <path d="M12 20.2s-7.2-4.4-9.2-8.7C1.4 8.4 3.3 5 6.5 5c1.9 0 3.2 1 3.9 2.2C11.1 6 12.4 5 14.3 5c3.2 0 5.1 3.4 3.7 6.5-2 4.3-9 8.7-9 8.7Z" />
-      </svg>
-    );
-  }
-
-  if (type === "target") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 2v3" />
-        <path d="M22 12h-3" />
-      </svg>
-    );
-  }
-
-  if (type === "book") {
-    return (
-      <svg {...common}>
-        <path d="M4 5.5c2.4 0 4.2.5 6 2v11c-1.8-1.4-3.6-2-6-2Z" />
-        <path d="M20 5.5c-2.4 0-4.2.5-6 2v11c1.8-1.4 3.6-2 6-2Z" />
-        <path d="M10 7.5v11" />
-        <path d="M14 7.5v11" />
-      </svg>
-    );
-  }
-
-  if (type === "clock") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 7.5V12l3.2 2" />
-      </svg>
-    );
-  }
-
-  if (type === "cat") {
-    return (
-      <svg {...common}>
-        <path d="M5.5 9 4.5 4.8 8 7" />
-        <path d="m18.5 9 1-4.2L16 7" />
-        <path d="M5.5 9.5c0-2 2.9-3.5 6.5-3.5s6.5 1.5 6.5 3.5v3c0 3.4-2.9 5.5-6.5 5.5s-6.5-2.1-6.5-5.5Z" />
-        <path d="M9.2 12h.1" />
-        <path d="M14.7 12h.1" />
-        <path d="M11 15h2" />
-      </svg>
-    );
-  }
-
-  if (type === "swords") {
-    return (
-      <svg {...common}>
-        <path d="M4 20 20 4" />
-        <path d="M14 4h6v6" />
-        <path d="M20 20 4 4" />
-        <path d="M4 4v6h6" />
-        <path d="m7 17-3 3" />
-        <path d="m17 17 3 3" />
-      </svg>
-    );
-  }
-
-  if (type === "tv") {
-    return (
-      <svg {...common}>
-        <rect x="4" y="7" width="16" height="11" rx="2" />
-        <path d="m9 4 3 3 3-3" />
-        <path d="M9 21h6" />
-      </svg>
-    );
-  }
-
-  if (type === "clipboard") {
-    return (
-      <svg {...common}>
-        <rect x="6" y="5" width="12" height="16" rx="2" />
-        <path d="M9 5.5V4h6v1.5" />
-        <path d="M9.5 11h5" />
-        <path d="M9.5 15h3" />
-        <path d="M16.8 15.2c.7-.7 1.9-.2 1.9.8 0 1.4-2.3 2.7-2.3 2.7S14 17.4 14 16c0-1 .9-1.5 1.7-.8l.5.5Z" />
-      </svg>
-    );
-  }
-
-  return null;
-}
-
 function HomeBadge({ icon, children, size = "md", inverted = false }) {
   const sizeClass = size === "lg" ? "h-20 w-20" : "h-12 w-12";
   return (
@@ -224,7 +112,7 @@ function HomeBadge({ icon, children, size = "md", inverted = false }) {
         color: "#c0392b",
       }}
     >
-      {icon ? <HomeIcon type={icon} className={size === "lg" ? "h-11 w-11" : "h-7 w-7"} /> : children}
+      {icon ? <MangaHomeIcon type={icon} className={size === "lg" ? "h-11 w-11" : "h-7 w-7"} /> : children}
     </div>
   );
 }
@@ -394,9 +282,9 @@ function ProfileCta({ onStartQuiz }) {
   return (
     <aside className="relative overflow-hidden rounded-[10px] border border-[#c0392b]/45 bg-[#fff6f2] p-4 shadow-[0_12px_30px_rgba(192,57,43,0.1)] md:flex md:items-center md:gap-4 md:p-3">
       <div className="relative mb-3 inline-block md:mb-0 md:scale-90">
-        <HomeBadge icon="clipboard" size="lg" inverted />
+        <HomeBadge icon="profile" size="lg" inverted />
         <span className="absolute -bottom-1 -right-2 grid h-9 w-9 place-items-center rounded-full bg-[#c0392b] text-white shadow-[0_6px_14px_rgba(192,57,43,0.25)]">
-          <HomeIcon type="heart_filled" className="h-5 w-5" />
+          <MangaHomeIcon type="romance" className="h-5 w-5" />
         </span>
       </div>
       <div className="min-w-0 flex-1">
