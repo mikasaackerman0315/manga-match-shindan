@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import MangaCover from "./MangaCover";
 import { trackEvent } from "./analytics";
 import SiteHeader from "../components/SiteHeader";
-import { MangaHomeIcon } from "../components/MangaIcons";
 
 const homeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const homeSerif = "'Noto Serif JP', 'Cormorant Garamond', serif";
@@ -52,43 +51,47 @@ const heroCoverLayouts = [
 const featureCards = [
   {
     icon: "aiSearch",
+    iconSrc: "/icons/manga/red/ai-search.svg",
     title: "AI検索対応",
     text: "データベースだけでなく、必要に応じてAI検索も使って候補を広げます。",
   },
   {
     icon: "taste",
+    iconSrc: "/icons/manga/red/taste.svg",
     title: "好み分析",
     text: "ジャンル・読み味・苦手要素から、あなたの好みに近い作品を探します。",
   },
   {
     icon: "matchScore",
+    iconSrc: "/icons/manga/red/match-score.svg",
     title: "相性スコア",
     text: "作品ごとに、あなたに合いそうな理由をスコアや文章で表示します。",
   },
   {
     icon: "trialRead",
+    iconSrc: "/icons/manga/red/trial-read.svg",
     title: "試し読みリンク",
     text: "気になった作品をすぐに試し読み・購入ページへ移動できます。",
   },
 ];
 
 const exploreCards = [
-  { href: "/completed-manga", title: "完結済みから探す", text: "最後まで一気に楽しみたい人へ", icon: "book" },
-  { href: "/short-manga", title: "短く読める漫画", text: "短時間でサクッと読みたい人へ", icon: "clock" },
-  { href: "/fantasy-manga", title: "ダークファンタジー", text: "重厚な世界観が好きな人へ", icon: "cat" },
-  { href: "/romance-manga", title: "恋愛・ラブコメ", text: "胸キュンや甘い関係性が好きな人へ", icon: "heart_filled" },
-  { href: "/battle-manga", title: "バトル・アクション", text: "熱い戦いや能力バトルが好きな人へ", icon: "swords" },
-  { href: "/trending-manga", title: "アニメ化作品", text: "アニメから入りたい人へ", icon: "tv" },
+  { href: "/completed-manga", title: "完結済みから探す", text: "最後まで一気に楽しみたい人へ", icon: "book", iconSrc: "/icons/manga/red/completed.svg" },
+  { href: "/short-manga", title: "短く読める漫画", text: "短時間でサクッと読みたい人へ", icon: "clock", iconSrc: "/icons/manga/red/short-read.svg" },
+  { href: "/fantasy-manga", title: "ダークファンタジー", text: "重厚な世界観が好きな人へ", icon: "cat", iconSrc: "/icons/manga/red/dark-fantasy.svg" },
+  { href: "/romance-manga", title: "恋愛・ラブコメ", text: "胸キュンや甘い関係性が好きな人へ", icon: "heart_filled", iconSrc: "/icons/manga/red/romance.svg" },
+  { href: "/battle-manga", title: "バトル・アクション", text: "熱い戦いや能力バトルが好きな人へ", icon: "swords", iconSrc: "/icons/manga/red/battle.svg" },
+  { href: "/trending-manga", title: "アニメ化作品", text: "アニメから入りたい人へ", icon: "tv", iconSrc: "/icons/manga/red/anime.svg" },
 ];
 
 const themeCards = [
-  { href: "/battle-manga", title: "呪術廻戦好きにおすすめ", tone: "from-[#2b1010] to-[#8b1e1e]" },
-  { href: "/horror-manga", title: "進撃の巨人好きにおすすめ", tone: "from-[#241c16] to-[#6c3b2a]" },
-  { href: "/fantasy-manga", title: "ダークファンタジー", tone: "from-[#101828] to-[#334155]" },
-  { href: "/emotional-manga", title: "泣ける漫画", tone: "from-[#6b4f2a] to-[#c58c43]" },
-  { href: "/short-manga", title: "短く読める漫画", tone: "from-[#2f3a2f] to-[#6b7f52]" },
-  { href: "/trending-manga", title: "アニメ化された漫画", tone: "from-[#17324d] to-[#4f7fa8]" },
-  { href: "/adult", title: "18歳以上向け", tone: "from-[#1f1b1b] to-[#7f1d1d]" },
+  { href: "/battle-manga", title: "呪術廻戦好きにおすすめ", tone: "from-[#2b1010] to-[#8b1e1e]", iconSrc: "/icons/manga/white/curse.svg" },
+  { href: "/horror-manga", title: "進撃の巨人好きにおすすめ", tone: "from-[#241c16] to-[#6c3b2a]", iconSrc: "/icons/manga/white/titan.svg" },
+  { href: "/fantasy-manga", title: "ダークファンタジー", tone: "from-[#101828] to-[#334155]", iconSrc: "/icons/manga/white/dark-theme.svg" },
+  { href: "/emotional-manga", title: "泣ける漫画", tone: "from-[#6b4f2a] to-[#c58c43]", iconSrc: "/icons/manga/white/crying.svg" },
+  { href: "/short-manga", title: "短く読める漫画", tone: "from-[#2f3a2f] to-[#6b7f52]", iconSrc: "/icons/manga/white/short-theme.svg" },
+  { href: "/trending-manga", title: "アニメ化された漫画", tone: "from-[#17324d] to-[#4f7fa8]", iconSrc: "/icons/manga/white/anime-theme.svg" },
+  { href: "/adult", title: "18歳以上向け", tone: "from-[#1f1b1b] to-[#7f1d1d]", iconSrc: "/icons/manga/white/adult.svg" },
 ];
 
 function LogoMark() {
@@ -101,18 +104,19 @@ function LogoMark() {
   );
 }
 
-function HomeBadge({ icon, children, size = "md", inverted = false }) {
-  const sizeClass = size === "lg" ? "h-20 w-20" : "h-12 w-12";
+function HomeBadge({ iconSrc, children, size = "feature", inverted = false }) {
+  const sizeClass = size === "lg" ? "h-20 w-20" : size === "explore" ? "h-16 w-16" : "h-[72px] w-[72px]";
+  const imageClass = size === "lg" ? "h-14 w-14" : size === "explore" ? "h-11 w-11" : "h-12 w-12";
   return (
     <div
-      className={`grid ${sizeClass} shrink-0 place-items-center rounded-full border`}
+      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full border`}
       style={{
-        borderColor: inverted ? "rgba(192,57,43,0.26)" : "rgba(192,57,43,0.18)",
-        backgroundColor: inverted ? "#fffdf9" : "rgba(192,57,43,0.08)",
+        borderColor: inverted ? "#f3c8c2" : "#f3c8c2",
+        backgroundColor: inverted ? "#fffdf9" : "#fff1ef",
         color: "#c0392b",
       }}
     >
-      {icon ? <MangaHomeIcon type={icon} className={size === "lg" ? "h-11 w-11" : "h-7 w-7"} /> : children}
+      {iconSrc ? <img src={iconSrc} alt="" className={`${imageClass} block object-contain`} /> : children}
     </div>
   );
 }
@@ -270,7 +274,7 @@ function FeatureCard({ feature }) {
   return (
     <div className="rounded-[8px] border border-black/10 bg-white/80 p-3 shadow-[0_10px_24px_rgba(10,10,10,0.07)]">
       <div className="mb-2 flex items-center gap-3">
-        <HomeBadge icon={feature.icon} />
+        <HomeBadge iconSrc={feature.iconSrc} />
         <h3 className="text-base font-bold">{feature.title}</h3>
       </div>
       <p className="text-[11px] leading-5" style={{ color: "#333" }}>{feature.text}</p>
@@ -282,10 +286,7 @@ function ProfileCta({ onStartQuiz }) {
   return (
     <aside className="relative overflow-hidden rounded-[10px] border border-[#c0392b]/45 bg-[#fff6f2] p-4 shadow-[0_12px_30px_rgba(192,57,43,0.1)] md:flex md:items-center md:gap-4 md:p-3">
       <div className="relative mb-3 inline-block md:mb-0 md:scale-90">
-        <HomeBadge icon="profile" size="lg" inverted />
-        <span className="absolute -bottom-1 -right-2 grid h-9 w-9 place-items-center rounded-full bg-[#c0392b] text-white shadow-[0_6px_14px_rgba(192,57,43,0.25)]">
-          <MangaHomeIcon type="romance" className="h-5 w-5" />
-        </span>
+        <HomeBadge iconSrc="/icons/manga/red/profile.svg" size="lg" inverted />
       </div>
       <div className="min-w-0 flex-1">
         <h2 className="mb-1 text-lg font-bold">もっと細かく探したい方へ</h2>
@@ -381,7 +382,7 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
                   className="rounded-[8px] border border-black/10 bg-white/55 p-2.5 shadow-[0_8px_18px_rgba(10,10,10,0.04)] transition-transform hover:-translate-y-1"
                 >
                   <div className="mb-2">
-                    <HomeBadge icon={card.icon} />
+                    <HomeBadge iconSrc={card.iconSrc} size="explore" />
                   </div>
                   <h3 className="mb-1 text-sm font-bold">{card.title}</h3>
                   <p className="text-[10px] leading-4" style={{ color: "#444" }}>{card.text}</p>
@@ -412,8 +413,9 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
               >
                 <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "14px 14px" }} />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.42),transparent_32%),linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.38))]" />
-                <div className="relative flex h-full flex-col justify-end">
-                  <h3 className="pr-10 text-base font-bold leading-7 drop-shadow">{theme.title}</h3>
+                <div className="relative flex h-full items-end gap-3 pr-10">
+                  <img src={theme.iconSrc} alt="" className="h-8 w-8 shrink-0 object-contain drop-shadow" />
+                  <h3 className="text-base font-bold leading-7 drop-shadow">{theme.title}</h3>
                   <span className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full bg-white text-[#0a0a0a] shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
                     <span className="text-lg leading-none">→</span>
                   </span>
