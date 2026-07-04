@@ -73,7 +73,7 @@ export default function sitemap() {
       url: `${siteUrl}${path}`,
       lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: path === "/adult-manga" ? 0.9 : 0.8,
     })),
     ...mangaPages.map((page) => ({
       url: page === 1 ? `${siteUrl}/manga` : `${siteUrl}/manga/page/${page}`,
