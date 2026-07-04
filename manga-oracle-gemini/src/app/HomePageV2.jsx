@@ -505,7 +505,15 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
         </section>
 
         <section className="mx-auto max-w-[1920px] px-6 py-1 md:-mt-1 md:px-7 xl:px-8 2xl:px-10">
-          <h2 className="mb-2 text-lg font-bold">おすすめテーマから探す</h2>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">おすすめテーマから探す</h2>
+            <a
+              href="/adult"
+              className="shrink-0 rounded-full border border-[#c0392b]/25 bg-white/70 px-4 py-1.5 text-xs font-extrabold text-[#c0392b] shadow-[0_6px_16px_rgba(192,57,43,0.08)] transition-colors hover:bg-[#fff4f1]"
+            >
+              18歳以上向けはこちら →
+            </a>
+          </div>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {themeCards.map((theme) => (
               <a
