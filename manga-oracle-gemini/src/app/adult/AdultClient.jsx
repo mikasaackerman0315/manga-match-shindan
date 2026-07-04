@@ -10,36 +10,42 @@ const VERIFY_KEY = "manga_match_adult_verified";
 
 const rankingCards = [
   {
+    key: "story",
     rank: "01",
     title: "ストーリー重視",
     lead: "関係性や展開をしっかり読みたい人向け。",
     tags: ["物語重視", "読後感", "じっくり"],
   },
   {
+    key: "romance",
     rank: "02",
     title: "恋愛重視",
     lead: "甘さ、距離感、関係の変化を楽しみたい人へ。",
     tags: ["恋愛", "関係性", "余韻"],
   },
   {
+    key: "popular",
     rank: "03",
     title: "刺激強め",
     lead: "濃い読み味やテンポの強い作品を探したい時に。",
     tags: ["濃厚", "短時間", "勢い"],
   },
   {
+    key: "fetish",
     rank: "04",
     title: "フェチ・こだわり",
     lead: "好みの雰囲気やシチュエーションから選ぶ入口。",
     tags: ["こだわり", "雰囲気", "タグ検索"],
   },
   {
+    key: "short",
     rank: "05",
     title: "短編・読み切り",
     lead: "短い時間で読みやすい作品を探したい人向け。",
     tags: ["短編", "読み切り", "手軽"],
   },
   {
+    key: "color",
     rank: "06",
     title: "フルカラー",
     lead: "スマホで見やすいカラー作品を中心に探す入口。",
@@ -137,9 +143,15 @@ function AdultIllustration() {
   );
 }
 
-function RankingCard({ item }) {
+function RankingCard({ item, selected, onSelect }) {
   return (
-    <article className="rounded-[12px] border border-black/10 bg-white/85 p-5 shadow-[0_12px_32px_rgba(10,10,10,0.06)]">
+    <button
+      type="button"
+      onClick={() => onSelect(item.key)}
+      className={`rounded-[12px] border bg-white/85 p-5 text-left shadow-[0_12px_32px_rgba(10,10,10,0.06)] transition-colors ${
+        selected ? "border-[#c0392b]/55 bg-[#fff8f5]" : "border-black/10 hover:border-[#c0392b]/30"
+      }`}
+    >
       <div className="mb-4 flex items-center justify-between">
         <span className="font-mono text-sm font-black text-[#c0392b]">{item.rank}</span>
         <span className="rounded-full border border-[#c0392b]/20 bg-[#fff4f1] px-3 py-1 text-[11px] font-bold text-[#c0392b]">18+</span>
@@ -153,12 +165,110 @@ function RankingCard({ item }) {
           </span>
         ))}
       </div>
+    </button>
+  );
+}
+
+function AdultProductCard({ item }) {
+  return (
+    <article className="grid gap-4 rounded-[12px] border border-black/10 bg-white/85 p-4 shadow-[0_12px_28px_rgba(10,10,10,0.05)] sm:grid-cols-[108px_1fr]">
+      <div className="aspect-[3/4.2] overflow-hidden rounded-[8px] border border-black/10 bg-[#eee7dd]">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={`${item.title} 表紙`} className="h-full w-full object-cover" loading="lazy" />
+        ) : (
+          <div className="grid h-full place-items-center px-3 text-center text-xs font-bold text-black/45">画像なし</div>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h3 className="mb-2 line-clamp-2 text-base font-black leading-6">{item.title}</h3>
+        {item.author ? <p className="mb-2 text-xs font-bold text-black/55">{item.author}</p> : null}
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {item.genres.slice(0, 4).map((genre) => (
+            <span key={genre} className="rounded-full border border-black/10 bg-[#f8f5ef] px-2 py-1 text-[10px] font-bold text-black/55">
+              {genre}
+            </span>
+          ))}
+        </div>
+        <a
+          href={item.productUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          onClick={() => trackEvent("adult_affiliate_click_fanza", { title: item.title, page_type: "adult", link_type: "product" })}
+          className="inline-flex rounded-[7px] bg-[#c0392b] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#a82f24]"
+        >
+          FANZAで見る →
+        </a>
+      </div>
     </article>
+  );
+}
+
+function AdultCatalogPanel({ status, items, category, onRefresh }) {
+  const isMissingApi = status?.configured === false;
+  const isLoading = status?.loading;
+  const hasItems = items.length > 0;
+
+  return (
+    <section className="py-8">
+      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <div className="mb-2 text-sm font-black text-[#c0392b]">03</div>
+          <h2 className="text-3xl font-black">FANZA/DMM連携プレビュー</h2>
+          <p className="mt-3 text-sm font-medium leading-7 text-black/60">
+            APIキーを入れると、この枠に公式API由来の商品が表示されます。現在のカテゴリ: {category}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="rounded-[8px] border border-black/15 bg-white/80 px-5 py-2.5 text-sm font-bold transition-colors hover:border-[#c0392b]/35 hover:text-[#c0392b]"
+        >
+          再取得
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="rounded-[12px] border border-black/10 bg-white/75 p-6 text-sm font-bold text-black/60">FANZA/DMM APIを確認中です…</div>
+      ) : null}
+
+      {!isLoading && isMissingApi ? (
+        <div className="rounded-[12px] border border-[#c0392b]/20 bg-[#fff8f5] p-6">
+          <h3 className="mb-2 text-lg font-black">APIキー待ちです</h3>
+          <p className="text-sm font-medium leading-7 text-black/65">
+            `DMM_API_ID` と `DMM_AFFILIATE_ID`、または `FANZA_API_ID` と `FANZA_AFFILIATE_ID` を環境変数に入れると、この枠が自動で商品一覧に切り替わります。
+          </p>
+        </div>
+      ) : null}
+
+      {!isLoading && status?.ok === false ? (
+        <div className="rounded-[12px] border border-[#c0392b]/20 bg-[#fff8f5] p-6">
+          <h3 className="mb-2 text-lg font-black">API接続を確認してください</h3>
+          <p className="text-sm font-medium leading-7 text-black/65">{status.error || "FANZA/DMM APIから商品を取得できませんでした。"}</p>
+        </div>
+      ) : null}
+
+      {!isLoading && !isMissingApi && !hasItems && status?.ok !== false ? (
+        <div className="rounded-[12px] border border-black/10 bg-white/75 p-6 text-sm font-bold text-black/60">
+          商品が見つかりませんでした。`FANZA_SERVICE` / `FANZA_FLOOR` の値を確認してください。
+        </div>
+      ) : null}
+
+      {hasItems ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {items.map((item) => (
+            <AdultProductCard key={item.id} item={item} />
+          ))}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
 export default function AdultClient() {
   const [verified, setVerified] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("popular");
+  const [catalogItems, setCatalogItems] = useState([]);
+  const [catalogStatus, setCatalogStatus] = useState({ loading: false });
 
   useEffect(() => {
     setVerified(window.sessionStorage.getItem(VERIFY_KEY) === "true");
@@ -170,6 +280,30 @@ export default function AdultClient() {
     window.sessionStorage.setItem(VERIFY_KEY, "true");
     setVerified(true);
     trackEvent("adult_age_gate_accept", { page_type: "adult" });
+  }
+
+  async function fetchAdultCatalog(category = selectedCategory) {
+    setCatalogStatus({ loading: true });
+    try {
+      const response = await fetch(`/api/adult/catalog?category=${encodeURIComponent(category)}&hits=12`, { cache: "no-store" });
+      const payload = await response.json();
+      setCatalogItems(Array.isArray(payload.items) ? payload.items : []);
+      setCatalogStatus({ ...payload, loading: false });
+    } catch (error) {
+      setCatalogItems([]);
+      setCatalogStatus({ ok: false, loading: false, error: error instanceof Error ? error.message : "unknown_error" });
+    }
+  }
+
+  useEffect(() => {
+    if (verified) {
+      fetchAdultCatalog(selectedCategory);
+    }
+  }, [verified, selectedCategory]);
+
+  function selectCategory(category) {
+    setSelectedCategory(category);
+    trackEvent("adult_category_select", { category, page_type: "adult" });
   }
 
   return (
@@ -218,7 +352,7 @@ export default function AdultClient() {
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rankingCards.map((item) => (
-              <RankingCard key={item.title} item={item} />
+              <RankingCard key={item.title} item={item} selected={selectedCategory === item.key} onSelect={selectCategory} />
             ))}
           </div>
         </section>
@@ -246,6 +380,8 @@ export default function AdultClient() {
             ))}
           </div>
         </section>
+
+        <AdultCatalogPanel status={catalogStatus} items={catalogItems} category={selectedCategory} onRefresh={() => fetchAdultCatalog(selectedCategory)} />
 
         <section className="mt-8 rounded-[14px] border border-[#c0392b]/20 bg-[#fff8f5] p-6 md:flex md:items-center md:justify-between md:gap-8">
           <div>
