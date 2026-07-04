@@ -1,5 +1,6 @@
 import "./globals.css";
 import Script from "next/script";
+import AdSenseScript from "./AdSenseScript";
 
 const siteUrl = "https://www.mangamatchquiz.com";
 const gaMeasurementId = "G-MBE4WLCLX2";
@@ -101,7 +102,6 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
         <meta name="theme-color" content="#f5f3ee" />
-        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`} crossOrigin="anonymous"></script>
         <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
@@ -118,7 +118,10 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <AdSenseScript clientId={adsenseClientId} />
+        {children}
+      </body>
     </html>
   );
 }
