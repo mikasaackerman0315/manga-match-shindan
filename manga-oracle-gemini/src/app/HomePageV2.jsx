@@ -116,7 +116,7 @@ function HomeBadge({ iconSrc, children, size = "feature", inverted = false }) {
         color: "#c0392b",
       }}
     >
-      {iconSrc ? <img src={iconSrc} alt="" className={`${imageClass} block object-contain`} /> : children}
+      {iconSrc ? <img src={iconSrc} alt="" className={`${imageClass} block object-contain object-center`} /> : children}
     </div>
   );
 }
@@ -414,7 +414,7 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
                 <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "14px 14px" }} />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.42),transparent_32%),linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.38))]" />
                 <div className="relative flex h-full items-end gap-3 pr-10">
-                  <img src={theme.iconSrc} alt="" className="h-8 w-8 shrink-0 object-contain drop-shadow" />
+                  <img src={theme.iconSrc} alt="" className="h-8 w-8 shrink-0 object-contain object-center drop-shadow" />
                   <h3 className="text-base font-bold leading-7 drop-shadow">{theme.title}</h3>
                   <span className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full bg-white text-[#0a0a0a] shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
                     <span className="text-lg leading-none">→</span>
