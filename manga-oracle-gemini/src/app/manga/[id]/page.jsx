@@ -137,10 +137,10 @@ export function generateMetadata({ params }) {
   const manga = getMangaById(params.id);
   if (!manga) return {};
   const title = titleOf(manga);
-  const description = manga.desc_ja || `${title}の基本情報、あらすじ、読む前のポイント、関連作品を紹介します。`;
+  const description = manga.desc_ja || `${title}の作品情報、読む前のポイント、関連作品を紹介します。`;
 
   return {
-    title: `${title}とは？あらすじ・読む前のポイント | マンガマッチ診断`,
+    title: `${title}とは？作品情報・読む前のポイント | マンガマッチ診断`,
     description,
     alternates: {
       canonical: `/manga/${manga.id}`,
@@ -248,12 +248,15 @@ export default function MangaDetailPage({ params }) {
                 <p className="mt-5 max-w-3xl text-base leading-8 text-black/80">{manga.desc_ja || manga.desc_en}</p>
 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href="#read"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#c0392b] px-6 text-sm font-black text-white shadow-[0_12px_28px_rgba(192,57,43,0.22)] transition-colors hover:bg-[#a92f23]"
-                  >
-                    読む・探す
-                  </a>
+                  <details className="group relative sm:min-w-[190px]">
+                    <summary className="inline-flex min-h-[44px] w-full cursor-pointer list-none items-center justify-center gap-2 rounded-lg bg-[#c0392b] px-6 text-sm font-black text-white shadow-[0_12px_28px_rgba(192,57,43,0.22)] transition-colors hover:bg-[#a92f23] [&::-webkit-details-marker]:hidden">
+                      読む・探す
+                      <span className="transition-transform group-open:rotate-90">→</span>
+                    </summary>
+                    <div className="mt-3 rounded-xl border border-[#c0392b]/20 bg-white p-3 shadow-[0_18px_42px_rgba(0,0,0,0.12)] sm:absolute sm:left-0 sm:top-full sm:z-50 sm:w-[320px]">
+                      <StoreLinks title={title} compact pageType="seo_article" />
+                    </div>
+                  </details>
                   <WatchLaterButton item={manga} sourceContext="manga_detail" className="min-h-[44px] justify-center rounded-lg bg-white px-6" />
                 </div>
               </div>
@@ -283,10 +286,13 @@ export default function MangaDetailPage({ params }) {
           </aside>
         </section>
 
-        <nav className="mt-5 grid grid-cols-2 rounded-xl border border-black/10 bg-white/70 text-center text-xs font-black text-black/65 shadow-[0_12px_35px_rgba(0,0,0,0.04)] md:grid-cols-4">
-          {["作品情報", "あらすじ", "似ている作品", "基本データ"].map((label, index) => (
-            <a key={label} href={index === 0 ? "#info" : index === 1 ? "#story" : index === 2 ? "#related" : "#data"} className={`px-4 py-4 transition-colors hover:text-[#c0392b] ${index === 0 ? "text-[#c0392b]" : ""}`}>
-              {label}
+        <nav className="mt-5 grid grid-cols-2 rounded-xl border border-black/10 bg-white/70 text-center text-xs font-black text-black/65 shadow-[0_12px_35px_rgba(0,0,0,0.04)]">
+          {[
+            { label: "作品情報", href: "#info" },
+            { label: "似ている作品", href: "#related" },
+          ].map((item, index) => (
+            <a key={item.label} href={item.href} className={`px-4 py-4 transition-colors hover:text-[#c0392b] ${index === 0 ? "text-[#c0392b]" : ""}`}>
+              {item.label}
             </a>
           ))}
         </nav>
@@ -294,8 +300,8 @@ export default function MangaDetailPage({ params }) {
         <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
           <div className="space-y-5">
             <section id="info" className="rounded-2xl border border-black/10 bg-white/[0.78] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-7">
-              <h2 className="text-2xl font-black" style={{ fontFamily: "'Noto Serif JP', serif" }}>作品紹介</h2>
-              <p id="story" className="mt-4 text-base leading-9 text-black/78">
+              <h2 className="text-2xl font-black" style={{ fontFamily: "'Noto Serif JP', serif" }}>作品情報</h2>
+              <p className="mt-4 text-base leading-9 text-black/78">
                 {title}は、{demographicLabel[manga.demographic] || "漫画"}として読まれている作品です。物語の入り口はシンプルでも、キャラクターの関係性、世界観、展開の積み重ねによって読み味が変わっていきます。
               </p>
               <p className="mt-3 text-base leading-9 text-black/78">{recommendText(manga)}</p>
@@ -329,12 +335,6 @@ export default function MangaDetailPage({ params }) {
           </div>
 
           <aside className="space-y-5">
-            <section id="read" className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-6">
-              <h2 className="text-lg font-black">今すぐ読む・探す</h2>
-              <p className="mt-2 text-xs leading-6 text-black/55">電子書籍、紙の本、全巻セットなどを外部ストアで探せます。</p>
-              <StoreLinks title={title} pageType="seo_article" />
-            </section>
-
             <section className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-6">
               <h2 className="text-lg font-black">この作品が合う人</h2>
               <ul className="mt-4 space-y-3 text-sm leading-7 text-black/70">
@@ -357,18 +357,6 @@ export default function MangaDetailPage({ params }) {
                   </li>
                 ))}
               </ul>
-            </section>
-
-            <section id="data" className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-6">
-              <h2 className="text-lg font-black">作品の基本データ</h2>
-              <div className="mt-4 divide-y divide-black/10 text-sm">
-                {rows.map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between gap-4 py-3">
-                    <span className="text-black/55">{label}</span>
-                    <span className="font-bold text-black/80">{value}</span>
-                  </div>
-                ))}
-              </div>
             </section>
           </aside>
         </section>
