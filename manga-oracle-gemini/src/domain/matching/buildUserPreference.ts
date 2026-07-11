@@ -1,4 +1,8 @@
-import { ANSWER_FEATURE_RULES } from "./answerFeatureRules";
+import {
+  ANSWER_AVOIDANCE_RULES,
+  ANSWER_FEATURE_RULES,
+  classifyAnswerRule,
+} from "./answerFeatureRules";
 import type {
   AvoidancePreference,
   DiagnosisAnswers,
@@ -37,19 +41,26 @@ export function buildUserPreferenceFromAnswers({
   const accumulators = new Map<MangaFeatureKey, PreferenceAccumulator>();
   const answeredQuestionIds = new Set<string>();
   const unmappedAnswerIds: string[] = [];
+  const resolvedAvoidances: Partial<Record<SafetyFeatureKey, AvoidancePreference>> = {};
 
   Object.entries(answers).forEach(([questionId, rawValues]) => {
     const values = Array.isArray(rawValues) ? rawValues : rawValues ? [rawValues] : [];
 
-    values.filter((value) => value && value !== "any").forEach((value) => {
+    values.filter(Boolean).forEach((value) => {
       const answerId = `${questionId}:${value}`;
+      answeredQuestionIds.add(questionId);
+      const classification = classifyAnswerRule(value);
+      if (classification === "neutral") return;
+      if (classification === "avoidance") {
+        Object.assign(resolvedAvoidances, ANSWER_AVOIDANCE_RULES[value]);
+        return;
+      }
       const rule = ANSWER_FEATURE_RULES[value];
       if (!rule) {
         unmappedAnswerIds.push(answerId);
         return;
       }
 
-      answeredQuestionIds.add(questionId);
       Object.entries(rule).forEach(([rawKey, setting]) => {
         if (!setting) return;
         const key = rawKey as MangaFeatureKey;
@@ -91,11 +102,10 @@ export function buildUserPreferenceFromAnswers({
   return {
     diagnosisType,
     features,
-    avoidances,
+    avoidances: { ...resolvedAvoidances, ...avoidances },
     answeredQuestionIds: [...answeredQuestionIds].sort(),
     unmappedAnswerIds: [...new Set(unmappedAnswerIds)].sort(),
     contradictionCount,
     freeTextOnly,
   };
 }
-

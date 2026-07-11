@@ -6,6 +6,7 @@ import HomePageV2, { MangaMatchHeader } from "./HomePageV2";
 import MangaCover from "./MangaCover";
 import StoreLinks from "./StoreLinks";
 import WatchLaterButton from "@/components/WatchLaterButton";
+import { getMatchPresentation } from "@/domain/matching/presentation";
 import { getDiagnosisType, trackEvent } from "./analytics";
 
 const USE_NEW_HOME = true;
@@ -436,15 +437,6 @@ const RESULT_TAG_LABELS_EN = {
   coming_of_age: "Coming of Age",
 };
 
-const RESULT_AXIS_GROUPS = [
-  { key: "emotion", ja: "感情描写", en: "Emotion", tags: ["emotional", "human_drama", "melancholic", "family_theme", "romance", "warm"] },
-  { key: "world", ja: "世界観の好み", en: "World", tags: ["fantasy", "sci_fi", "historical", "worldbuilding", "mythology", "urban_fantasy", "space"] },
-  { key: "character", ja: "キャラクターの魅力", en: "Characters", tags: ["self_discovery", "group", "underdog_growth", "prodigy", "friendship", "coming_of_age"] },
-  { key: "story", ja: "ストーリーの深さ", en: "Story Depth", tags: ["mystery", "psychological", "philosophical", "twist", "long_arc", "slow_burn"] },
-  { key: "easy", ja: "読みやすさ", en: "Ease", tags: ["light_comedy", "healing", "slice_of_life", "fast_paced", "episodic", "comfort"] },
-  { key: "heavy", ja: "作品の重さ", en: "Weight", tags: ["dark", "brutal", "horror", "serious", "survival", "tense"] },
-];
-
 function getDisplayTitle(rec, language) {
   return language === "ja" ? (rec.title_ja || rec.title_en || rec.title) : (rec.title_en || rec.title_ja || rec.title);
 }
@@ -454,22 +446,12 @@ function getTagLabel(tag, language) {
   return labels[tag] || String(tag || "").replace(/_/g, " ");
 }
 
-function clampPercent(value) {
-  return Math.max(48, Math.min(96, Math.round(value)));
-}
-
-function buildResultInsights(recommendations = [], language = "ja") {
+function buildResultInsights(recommendations = [], language = "ja", userProfile = "") {
   const tagCounts = new Map();
   recommendations.forEach((rec) => {
     (rec.tags || []).forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1));
     if (rec.status === "completed") tagCounts.set("completed", (tagCounts.get("completed") || 0) + 1);
     if (rec.anime) tagCounts.set("anime_yes", (tagCounts.get("anime_yes") || 0) + 1);
-  });
-
-  const axes = RESULT_AXIS_GROUPS.map((axis) => {
-    const score = axis.tags.reduce((sum, tag) => sum + (tagCounts.get(tag) || 0), 0);
-    const percentage = clampPercent(58 + score * 6 + Math.min(recommendations.length, 20) * 0.5);
-    return { ...axis, label: language === "ja" ? axis.ja : axis.en, percentage };
   });
 
   const sortedTags = Array.from(tagCounts.entries())
@@ -478,78 +460,22 @@ function buildResultInsights(recommendations = [], language = "ja") {
     .slice(0, 8)
     .map(([tag]) => getTagLabel(tag, language));
 
-  const topAxis = [...axes].sort((a, b) => b.percentage - a.percentage)[0];
-  const lowAxes = [...axes].sort((a, b) => a.percentage - b.percentage).slice(0, 3);
-  const typeTitle = language === "ja"
-    ? `${topAxis?.label || "好み"}を大切にする読書タイプ`
-    : `A reader who values ${topAxis?.label || "fit"}`;
+  const typeTitle = userProfile || (language === "ja" ? "今回のおすすめ漫画" : "Your Manga Recommendations");
   const typeDescription = language === "ja"
-    ? "回答内容と推薦作品の傾向から、読み味・世界観・キャラクターの相性を整理しました。気になる作品から順番に見ていくのがおすすめです。"
-    : "Your answers and recommendation patterns were used to summarize tone, setting, and character fit. Start with whichever title catches your eye.";
+    ? "回答内容をもとに候補を選びました。V2特徴量がある作品だけ、決定論的に計算した相性を表示します。"
+    : "These picks reflect your answers. A deterministic match is shown only for titles with V2 pilot data.";
 
   return {
-    axes,
     keywords: sortedTags.length ? sortedTags : [language === "ja" ? "漫画" : "Manga"],
-    lowAxes,
     typeTitle,
     typeDescription,
   };
 }
 
-function PreferenceRadar({ axes }) {
-  const center = 116;
-  const maxRadius = 78;
-  const points = axes.map((axis, index) => {
-    const angle = (-90 + index * (360 / axes.length)) * (Math.PI / 180);
-    const radius = maxRadius * (axis.percentage / 100);
-    return `${center + Math.cos(angle) * radius},${center + Math.sin(angle) * radius}`;
-  }).join(" ");
-  const gridLevels = [0.25, 0.5, 0.75, 1];
-
-  return (
-    <div className="relative mx-auto h-[260px] w-full max-w-[300px]">
-      <svg viewBox="0 0 232 232" className="h-full w-full" aria-hidden="true">
-        {gridLevels.map((level) => {
-          const grid = axes.map((_, index) => {
-            const angle = (-90 + index * (360 / axes.length)) * (Math.PI / 180);
-            const radius = maxRadius * level;
-            return `${center + Math.cos(angle) * radius},${center + Math.sin(angle) * radius}`;
-          }).join(" ");
-          return <polygon key={level} points={grid} fill="none" stroke="rgba(192,57,43,0.14)" strokeWidth="1" />;
-        })}
-        {axes.map((_, index) => {
-          const angle = (-90 + index * (360 / axes.length)) * (Math.PI / 180);
-          return <line key={index} x1={center} y1={center} x2={center + Math.cos(angle) * maxRadius} y2={center + Math.sin(angle) * maxRadius} stroke="rgba(10,10,10,0.08)" strokeWidth="1" />;
-        })}
-        <polygon points={points} fill="rgba(192,57,43,0.12)" stroke="#c0392b" strokeWidth="2.5" />
-        {axes.map((axis, index) => {
-          const angle = (-90 + index * (360 / axes.length)) * (Math.PI / 180);
-          return <circle key={axis.key} cx={center + Math.cos(angle) * maxRadius * (axis.percentage / 100)} cy={center + Math.sin(angle) * maxRadius * (axis.percentage / 100)} r="3.5" fill="#c0392b" />;
-        })}
-      </svg>
-      {axes.map((axis, index) => {
-        const angle = (-90 + index * (360 / axes.length)) * (Math.PI / 180);
-        const x = 50 + Math.cos(angle) * 47;
-        const y = 50 + Math.sin(angle) * 45;
-        return (
-          <div
-            key={axis.key}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-center text-[10px] font-bold leading-snug text-black/70"
-            style={{ left: `${x}%`, top: `${y}%` }}
-          >
-            <div>{axis.label}</div>
-            <div className="text-sm text-[#c0392b]">{axis.percentage}%</div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 function ResultDashboardCard({ rec, index, language, t, featured = false }) {
   const title = getDisplayTitle(rec, language);
   const tags = (rec.tags || []).slice(0, 4);
-  const score = clampPercent(96 - index * 2 + ((rec.tags || []).length > 3 ? 2 : 0));
+  const match = getMatchPresentation(rec, language);
 
   return (
     <article className="grid gap-5 rounded-xl border border-black/10 bg-white/88 p-4 shadow-[0_18px_45px_rgba(10,10,10,0.055)] md:grid-cols-[180px_minmax(0,1fr)] md:p-5 2xl:grid-cols-[190px_minmax(0,1fr)_230px]">
@@ -582,15 +508,52 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
             <p className="text-sm leading-6 text-black/70">{rec.reason}</p>
           </div>
         )}
+        {match.matchedTraits.length > 0 && (
+          <div className="mt-4 rounded-lg border border-black/8 bg-[#f8f5ef] px-4 py-3">
+            <div className="mb-2 text-xs font-black text-black/60">{language === "ja" ? "好みと一致したポイント" : "Matched Preferences"}</div>
+            <ul className="space-y-1.5 text-sm leading-6 text-black/68">
+              {match.matchedTraits.map((trait) => (
+                <li key={trait.key} className="flex gap-2">
+                  <span className="text-[#c0392b]">✓</span>
+                  <span>{trait.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {match.cautionTraits.length > 0 && (
+          <div className="mt-3 rounded-lg border border-[#d9b75f]/45 bg-[#fffaf0] px-4 py-3">
+            <div className="mb-2 text-xs font-black text-black/60">{language === "ja" ? "確認しておきたいポイント" : "Points To Consider"}</div>
+            <ul className="space-y-1.5 text-sm leading-6 text-black/68">
+              {match.cautionTraits.map((trait) => (
+                <li key={trait.key} className="flex gap-2">
+                  <span className="text-[#a87816]">•</span>
+                  <span>{trait.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col justify-between border-black/8 md:col-span-2 md:border-t md:pt-4 2xl:col-span-1 2xl:border-l 2xl:border-t-0 2xl:pl-5 2xl:pt-0">
         <div>
-          <div className="text-xs font-bold text-black/52">{language === "ja" ? "相性スコア" : "Match Score"}</div>
-          <div className="mt-1 text-4xl font-black text-[#c0392b]" style={{ fontFamily: modeSerif }}>{score}%</div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/8">
-            <div className="h-full rounded-full bg-[#c0392b]" style={{ width: `${score}%` }} />
-          </div>
+          <div className="text-xs font-bold text-black/52">{match.heading}</div>
+          {match.hasScore ? (
+            <>
+              <div className="mt-1 text-4xl font-black text-[#c0392b]" style={{ fontFamily: modeSerif }}>{match.score}%</div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/8">
+                <div className="h-full rounded-full bg-[#c0392b]" style={{ width: `${match.score}%` }} />
+              </div>
+              <div className="mt-2 text-[11px] font-bold text-black/48">
+                {language === "ja" ? `信頼度: ${match.confidence}` : `Confidence: ${match.confidence}`}
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 text-xs leading-6 text-black/52">
+              {language === "ja" ? "V2特徴量の準備後に相性を表示します。" : "A match score will appear after V2 features are prepared."}
+            </p>
+          )}
         </div>
         <div className="mt-4">
           <StoreLinks title={title} compact pageType="diagnosis_result" />
@@ -603,7 +566,7 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
 
 function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, onShare }) {
   const recommendations = results?.recommendations || [];
-  const insights = buildResultInsights(recommendations, language);
+  const insights = buildResultInsights(recommendations, language, results?.userProfile || "");
   const nowLabel = new Date().toLocaleString(language === "ja" ? "ja-JP" : "en-US", {
     year: "numeric",
     month: "2-digit",
@@ -704,7 +667,7 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
               <h2 className="border-l-4 border-[#c0392b] pl-3 text-xl font-black">
                 {language === "ja" ? `あなたにおすすめの作品 TOP${recommendations.length}` : `Top ${recommendations.length} Manga For You`}
               </h2>
-              <p className="hidden text-xs text-black/50 md:block">{language === "ja" ? "相性スコアは回答傾向と作品タグからの目安です" : "Scores are estimated from your answers and title tags."}</p>
+              <p className="hidden text-xs text-black/50 md:block">{language === "ja" ? "V2特徴量がある作品のみ相性を表示します" : "Match scores appear only for titles with V2 features."}</p>
             </div>
 
             <div className="space-y-4">
@@ -718,25 +681,11 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
           </section>
 
           <aside className="space-y-5">
-            <section className="rounded-xl border border-black/10 bg-white/88 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.045)]">
-              <h2 className="text-lg font-black">{language === "ja" ? "あなたの好み傾向" : "Your Taste Pattern"}</h2>
-              <PreferenceRadar axes={insights.axes} />
-            </section>
-
             <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
               <h3 className="text-sm font-black">{language === "ja" ? "あなたのキーワード" : "Keywords"}</h3>
               <div className="mt-4 flex flex-wrap gap-2">
                 {insights.keywords.map((keyword) => (
                   <span key={keyword} className="rounded-md border border-black/10 bg-[#f6f2ea] px-3 py-1.5 text-xs font-bold text-black/62">{keyword}</span>
-                ))}
-              </div>
-            </section>
-
-            <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
-              <h3 className="text-sm font-black">{language === "ja" ? "控えめだった傾向" : "Lower Signals"}</h3>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {insights.lowAxes.map((axis) => (
-                  <span key={axis.key} className="rounded-md border border-black/10 bg-white px-3 py-1.5 text-xs font-bold text-black/56">{axis.label}</span>
                 ))}
               </div>
             </section>
@@ -749,13 +698,16 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
               <div className="space-y-4">
                 {recommendations.slice(3, 6).map((rec, index) => {
                   const title = getDisplayTitle(rec, language);
+                  const match = getMatchPresentation(rec, language);
                   return (
                     <div key={`${rec.id || title}-${index}`} className="flex gap-3 border-b border-black/8 pb-4 last:border-b-0 last:pb-0">
                       <MangaCover title={rec.title_ja || rec.title_en} id={rec.id} author={rec.author} size="small" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-black">{title}</div>
                         <MangaMetaLine rec={rec} t={t} includeStatus={false} className="mt-1 truncate text-[11px] text-black/45" />
-                        <div className="mt-1 text-xs font-black text-[#c0392b]">{clampPercent(88 - index)}%</div>
+                        <div className="mt-1 text-xs font-black text-[#c0392b]">
+                          {match.hasScore ? `${match.score}%` : match.heading}
+                        </div>
                       </div>
                     </div>
                   );
@@ -1589,6 +1541,7 @@ export default function App() {
     questions: QUESTIONS,
     freeText: nextFreeText,
     language,
+    diagnosisType: mode === "simple" ? "simple" : "detailed",
   });
 
   const requestRecommendation = async (body) => {

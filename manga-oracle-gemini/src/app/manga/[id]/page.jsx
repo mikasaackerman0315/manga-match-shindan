@@ -93,31 +93,6 @@ function recommendText(manga) {
   return "次に読む漫画を広げたい人におすすめしやすい作品です。";
 }
 
-function affinityScore(manga) {
-  const seed = `${manga.id || ""}${manga.title_ja || ""}`.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return 88 + (seed % 9);
-}
-
-function affinityRows(manga, score) {
-  const tags = new Set(manga.tags || []);
-  const rows = [];
-
-  if (tags.has("fantasy") || tags.has("worldbuilding") || tags.has("urban_fantasy")) rows.push("世界観に入り込みやすい");
-  if (tags.has("battle") || tags.has("action") || tags.has("burning")) rows.push("展開の熱量が高い");
-  if (tags.has("romance") || tags.has("emotional") || tags.has("human_drama")) rows.push("感情の動きが読みどころ");
-  if (tags.has("mystery") || tags.has("psychological") || tags.has("suspense")) rows.push("考察しながら読める");
-  if (tags.has("healing") || tags.has("slice_of_life") || tags.has("warm")) rows.push("読後に余韻が残りやすい");
-  if (tags.has("sports") || tags.has("coming_of_age")) rows.push("成長や勝負を楽しめる");
-
-  const fallback = ["読み味がはっきりしている", "キャラクターを追いやすい", "次の候補にしやすい"];
-  const labels = [...rows, ...fallback].slice(0, 5);
-
-  return labels.map((label, index) => ({
-    label,
-    value: Math.max(72, score - index * 3),
-  }));
-}
-
 function dataRows(manga) {
   return [
     ["作者", manga.author || "不明"],
@@ -198,9 +173,10 @@ export default function MangaDetailPage({ params }) {
   const features = featureLabels(manga);
   const related = getRelatedManga(manga, 6);
   const points = readingPoints(manga);
-  const score = affinityScore(manga);
-  const affinity = affinityRows(manga, score);
   const rows = dataRows(manga);
+  const fitPoints = features.length > 0
+    ? features.slice(0, 4).map((feature) => `${feature}の作品を読みたい人`)
+    : [recommendText(manga)];
 
   return (
     <main className="min-h-screen" style={{ backgroundColor: "#f5f3ee", color: "#0a0a0a", fontFamily: "'Noto Sans JP', system-ui, sans-serif" }}>
@@ -265,24 +241,15 @@ export default function MangaDetailPage({ params }) {
 
           <aside className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.06)] md:p-6">
             <h2 className="text-lg font-black">あなたとの相性</h2>
-            <div className="mt-4 text-5xl font-black leading-none text-[#c0392b]" style={{ fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif" }}>{score}%</div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-black/[0.08]">
-              <div className="h-full rounded-full bg-[#c0392b]" style={{ width: `${score}%` }} />
-            </div>
-            <div className="mt-5 space-y-4">
-              {affinity.map((row) => (
-                <div key={row.label}>
-                  <div className="mb-1 flex items-center justify-between gap-3 text-xs font-bold text-black/70">
-                    <span>{row.label}</span>
-                    <span className="text-[#c0392b]">{row.value}%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.08]">
-                    <div className="h-full rounded-full bg-[#c0392b]/80" style={{ width: `${row.value}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 text-xs leading-6 text-black/50">相性は作品タグと読み味から見た目安です。好みプロフィールを設定すると、漫画一覧でより探しやすくなります。</p>
+            <p className="mt-4 text-sm leading-7 text-black/68">
+              診断に答えると、回答とV2特徴量を使ってこの作品との相性を計算します。
+            </p>
+            <p className="mt-3 text-xs leading-6 text-black/50">
+              診断前の作品詳細では、根拠のない相性スコアは表示しません。
+            </p>
+            <a href="/?start=1" className="mt-5 flex min-h-[44px] items-center justify-center rounded-lg bg-[#c0392b] px-5 text-sm font-black text-white transition-colors hover:bg-[#a92f23]">
+              漫画診断を始める →
+            </a>
           </aside>
         </section>
 
@@ -338,10 +305,10 @@ export default function MangaDetailPage({ params }) {
             <section className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-6">
               <h2 className="text-lg font-black">この作品が合う人</h2>
               <ul className="mt-4 space-y-3 text-sm leading-7 text-black/70">
-                {affinity.slice(0, 4).map((row) => (
-                  <li key={row.label} className="flex gap-2">
+                {fitPoints.map((point) => (
+                  <li key={point} className="flex gap-2">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c0392b]" />
-                    <span>{row.label}作品を読みたい人</span>
+                    <span>{point}</span>
                   </li>
                 ))}
               </ul>

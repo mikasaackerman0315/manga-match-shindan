@@ -1,4 +1,8 @@
-import type { AnswerFeatureRule } from "./types";
+import type {
+  AnswerFeatureRule,
+  AvoidancePreference,
+  SafetyFeatureKey,
+} from "./types";
 
 const preference = (target: number, weight = 1) => ({ target, weight });
 
@@ -164,6 +168,25 @@ export const ANSWER_FEATURE_RULES: Record<string, AnswerFeatureRule> = {
   fame_anime: { animeAdaptation: preference(1), beginnerFriendly: preference(0.8) },
   fame_media_mix: { animeAdaptation: preference(0.9) },
 
+  type_shonen: { action: preference(0.8), storySpeed: preference(0.75), catharsis: preference(0.75), beginnerFriendly: preference(0.7) },
+  type_shojo: { romance: preference(0.9), characterFocus: preference(0.9), emotionalWeight: preference(0.8) },
+  type_adult: { realism: preference(0.85), complexity: preference(0.75), drama: preference(0.85) },
+  type_web: { storySpeed: preference(0.85), bingeReadable: preference(0.9), beginnerFriendly: preference(0.75) },
+  type_niche: { unpredictability: preference(0.85), complexity: preference(0.7), beginnerFriendly: preference(0.45) },
+  type_literary: { complexity: preference(0.9), realism: preference(0.8), drama: preference(0.85) },
+  type_josei: { romance: preference(0.65), realism: preference(0.85), drama: preference(0.9), characterFocus: preference(0.9) },
+  type_seinen_real: { realism: preference(0.98), drama: preference(0.85), complexity: preference(0.7) },
+  type_family: { beginnerFriendly: preference(0.98), darkness: preference(0.12), sliceOfLife: preference(0.7), catharsis: preference(0.75) },
+  type_sports: { sports: preference(1), tension: preference(0.8), catharsis: preference(0.9) },
+  type_horror: { horror: preference(1), darkness: preference(0.9), tension: preference(0.9) },
+  type_specialty: { realism: preference(0.9), complexity: preference(0.65), characterFocus: preference(0.75) },
+  type_app_trend: { storySpeed: preference(0.9), bingeReadable: preference(0.95), beginnerFriendly: preference(0.78) },
+  ending: { completed: preference(0.78), longSeries: preference(0.55, 0.45), bingeReadable: preference(0.75) },
+  weekly: { storySpeed: preference(0.82), bingeReadable: preference(0.75) },
+  monthly: { storySpeed: preference(0.35), complexity: preference(0.72), emotionalWeight: preference(0.65) },
+  fame_cult: { unpredictability: preference(0.88), complexity: preference(0.72), beginnerFriendly: preference(0.4) },
+  fame_long_running: { longSeries: preference(0.95), worldBuilding: preference(0.7, 0.5) },
+
   immersion_world: { worldBuilding: preference(1), adventure: preference(0.7) },
   immersion_intimate: { characterFocus: preference(0.95), drama: preference(0.85), realism: preference(0.75) },
   immersion_incident: { mystery: preference(0.75), tension: preference(0.85), plotFocus: preference(0.9) },
@@ -195,3 +218,33 @@ export const ANSWER_FEATURE_RULES: Record<string, AnswerFeatureRule> = {
   after_unsettled: { darkness: preference(0.85), tension: preference(0.75), disturbingContent: preference(0.75, 0.35) },
 };
 
+export const ANSWER_AVOIDANCE_RULES: Record<
+  string,
+  Partial<Record<SafetyFeatureKey, AvoidancePreference>>
+> = {};
+
+export const NEUTRAL_ANSWER_RULES = {
+  any: { reason: "こだわりなしを表すため、相性特徴へ加点・減点しない" },
+  type_classic: { reason: "作品の知名度・年代区分であり、V2の内容特徴ではない" },
+  new: { reason: "連載開始時期の希望であり、V2の内容特徴ではない" },
+  hiatus_ok: { reason: "休載を許容する回答であり、作品内容の好みではない" },
+  fame_famous: { reason: "知名度の希望は既存候補選定で扱い、V2内容相性には混ぜない" },
+  fame_trending: { reason: "現在の話題性は変動情報のため、固定V2特徴には混ぜない" },
+  fame_hidden: { reason: "発見性の希望であり、作品内容の好みではない" },
+  fame_undiscovered: { reason: "発見性の希望であり、作品内容の好みではない" },
+  fame_acclaimed: { reason: "受賞・評価情報は内容相性とは分離する" },
+  fame_bestseller: { reason: "販売実績は内容相性とは分離する" },
+  fame_global: { reason: "海外人気は内容相性とは分離する" },
+  fame_viral: { reason: "SNS話題性は変動情報のため、固定V2特徴には混ぜない" },
+  fame_newcomer: { reason: "新しさは作品内容の相性とは分離する" },
+  fame_critic: { reason: "批評家評価は内容相性とは分離する" },
+} as const;
+
+export type AnswerRuleClassification = "feature" | "avoidance" | "neutral" | "unclassified";
+
+export function classifyAnswerRule(answerId: string): AnswerRuleClassification {
+  if (Object.prototype.hasOwnProperty.call(ANSWER_FEATURE_RULES, answerId)) return "feature";
+  if (Object.prototype.hasOwnProperty.call(ANSWER_AVOIDANCE_RULES, answerId)) return "avoidance";
+  if (Object.prototype.hasOwnProperty.call(NEUTRAL_ANSWER_RULES, answerId)) return "neutral";
+  return "unclassified";
+}

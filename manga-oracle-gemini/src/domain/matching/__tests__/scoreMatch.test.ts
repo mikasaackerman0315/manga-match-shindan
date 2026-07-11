@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { QUESTIONS_DETAILED, QUESTIONS_SIMPLE } from "../../../data/questions";
+import { classifyAnswerRule } from "../answerFeatureRules";
 import { buildUserPreferenceFromAnswers } from "../buildUserPreference";
 import { PILOT_MANGA_FEATURES, PILOT_USERS } from "../pilotFixtures";
 import { calculateMatch, normalizeMatchScore, rankMatches, similarity } from "../scoreMatch";
@@ -98,6 +100,59 @@ test("answer rules merge competing answers by weighted average", () => {
   assert.ok((user.features.darkness?.target || 1) < 0.7);
 });
 
+test("every current diagnosis answer is explicitly classified", () => {
+  const choices = [...QUESTIONS_SIMPLE, ...QUESTIONS_DETAILED]
+    .flatMap((question) => question.options.map((option) => option.v));
+  const uniqueChoices = [...new Set(choices)].sort();
+  const unclassified = uniqueChoices.filter((answerId) => classifyAnswerRule(answerId) === "unclassified");
+
+  assert.deepEqual(unclassified, []);
+  assert.ok(uniqueChoices.some((answerId) => classifyAnswerRule(answerId) === "feature"));
+  assert.ok(uniqueChoices.some((answerId) => classifyAnswerRule(answerId) === "neutral"));
+});
+
+test("the 31 previously unmapped answers have an explicit pilot decision", () => {
+  const featureAnswers = [
+    "type_shonen", "type_shojo", "type_adult", "type_web", "type_niche", "type_literary",
+    "type_josei", "type_seinen_real", "type_family", "type_sports", "type_horror",
+    "type_specialty", "type_app_trend", "ending", "weekly", "monthly", "fame_cult",
+    "fame_long_running",
+  ];
+  const neutralAnswers = [
+    "type_classic", "new", "hiatus_ok", "fame_famous", "fame_trending", "fame_hidden",
+    "fame_undiscovered", "fame_acclaimed", "fame_bestseller", "fame_global", "fame_viral",
+    "fame_newcomer", "fame_critic",
+  ];
+
+  assert.equal(featureAnswers.length + neutralAnswers.length, 31);
+  assert.deepEqual(featureAnswers.filter((answerId) => classifyAnswerRule(answerId) !== "feature"), []);
+  assert.deepEqual(neutralAnswers.filter((answerId) => classifyAnswerRule(answerId) !== "neutral"), []);
+});
+
+test("unknown answers are reported safely without inventing preferences", () => {
+  const user = buildUserPreferenceFromAnswers({
+    diagnosisType: "simple",
+    answers: { unknown_question: ["not_a_real_answer"] },
+  });
+
+  assert.deepEqual(user.unmappedAnswerIds, ["unknown_question:not_a_real_answer"]);
+  assert.deepEqual(user.features, {});
+});
+
+test("the same diagnosis answers build the same preference profile", () => {
+  const input = {
+    diagnosisType: "detailed" as const,
+    answers: {
+      setting: ["virtual"],
+      elements: ["battle", "mystery"],
+      tone: ["tense"],
+      status: ["any"],
+    },
+  };
+
+  assert.deepEqual(buildUserPreferenceFromAnswers(input), buildUserPreferenceFromAnswers(input));
+});
+
 test("dislike lowers the score without excluding the manga", () => {
   const baseUser = userProfile({ action: 0.9, tension: 0.8, storySpeed: 0.8, catharsis: 0.8 });
   const manga = mangaProfile("violent", { action: 0.9, tension: 0.85, storySpeed: 0.8, catharsis: 0.8, violence: 0.9 });
@@ -157,4 +212,3 @@ test("stable tie-breaking uses manga id", () => {
   const alpha = calculateMatch(user, mangaProfile("alpha", values));
   assert.deepEqual(rankMatches([beta, alpha]).map((item) => item.mangaId), ["alpha", "beta"]);
 });
-

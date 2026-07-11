@@ -15,6 +15,7 @@ import { CORE_DB_EXTRA2 } from "@/data/coreDB_extra2";
 import { CORE_DB_EXTRA3 } from "@/data/coreDB_extra3";
 import { CORE_DB_EXTRA4 } from "@/data/coreDB_extra4";
 import { CORE_DB_EXTRA5 } from "@/data/coreDB_extra5";
+import { attachMatchingV2 } from "@/domain/matching/recommendationAdapter";
 
 // 既存207作品 + 追加193作品 + 追加600作品 + 追加500作品 + 追加300作品 = 計1800作品
 const CORE_DB_RAW = [...CORE_DB_BASE, ...CORE_DB_EXTRA, ...CORE_DB_EXTRA2, ...CORE_DB_EXTRA3, ...CORE_DB_EXTRA4, ...CORE_DB_EXTRA5];
@@ -1425,6 +1426,24 @@ function buildPreviewResponse(answers, questions = [], freeText = "", language =
   };
 }
 
+function addMatchingV2Fields(payload, { answers, diagnosisType, freeText }, candidatePool) {
+  const legacyScores = Object.fromEntries(
+    (candidatePool || []).map(({ manga, score }) => [manga.id, Number(score)]),
+  );
+  try {
+    return attachMatchingV2(payload, {
+      answers,
+      diagnosisType,
+      freeText,
+      legacyScores,
+      logComparisons: process.env.NODE_ENV !== "production",
+    });
+  } catch (error) {
+    console.error("Matching V2 adapter failed. Returning recommendations without scores:", error);
+    return attachMatchingV2(payload, { enabled: false });
+  }
+}
+
 // ------------------------------------------------------------
 // POST ハンドラ
 // ------------------------------------------------------------
@@ -1441,7 +1460,7 @@ export async function POST(req) {
     }
 
     const body = await req.json();
-    const { answers, questions, freeText, language } = body;
+    const { answers, questions, freeText, language, diagnosisType } = body;
 
     if (!answers || !questions) {
       return NextResponse.json({ error: "Missing answers or questions." }, { status: 400 });
@@ -1454,7 +1473,8 @@ export async function POST(req) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       if (process.env.NODE_ENV !== "production") {
-        return NextResponse.json(buildPreviewResponse(answers, questions, freeText, requestLanguage, candidatePool));
+        const preview = buildPreviewResponse(answers, questions, freeText, requestLanguage, candidatePool);
+        return NextResponse.json(addMatchingV2Fields(preview, { answers, diagnosisType, freeText }, candidatePool));
       }
       return NextResponse.json({ error: "Server misconfiguration: missing API key." }, { status: 500 });
     }
@@ -1463,10 +1483,11 @@ export async function POST(req) {
     // Gemini 2.5 Flash 呼び出し（JSONレスポンス優先）
     try {
       const parsed = await requestGeminiRecommendation(prompt, apiKey, signals, requestLanguage, true);
-      return NextResponse.json(parsed);
+      return NextResponse.json(addMatchingV2Fields(parsed, { answers, diagnosisType, freeText }, candidatePool));
     } catch (groundedErr) {
       console.error("Grounded Gemini recommendation failed. Returning fallback recommendations:", groundedErr);
-      return NextResponse.json(buildFallbackResponse(answers, questions, freeText, requestLanguage, candidatePool));
+      const fallback = buildFallbackResponse(answers, questions, freeText, requestLanguage, candidatePool);
+      return NextResponse.json(addMatchingV2Fields(fallback, { answers, diagnosisType, freeText }, candidatePool));
     }
   } catch (err) {
     console.error("Recommend route error:", err);
