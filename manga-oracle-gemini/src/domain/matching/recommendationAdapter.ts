@@ -134,6 +134,7 @@ function serializeMatch(result: MatchResult) {
       penalty: Number((trait.penalty / 100).toFixed(4)),
     })),
     excludedReasons: result.excludedReasons,
+    matchCoverage: result.coverage,
     matchVersion: MATCHING_V2_RESPONSE_VERSION,
   };
 }

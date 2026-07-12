@@ -4,7 +4,13 @@ import { QUESTIONS_DETAILED, QUESTIONS_SIMPLE } from "../../../data/questions";
 import { classifyAnswerRule } from "../answerFeatureRules";
 import { buildUserPreferenceFromAnswers } from "../buildUserPreference";
 import { PILOT_MANGA_FEATURES, PILOT_USERS } from "../pilotFixtures";
-import { calculateMatch, normalizeMatchScore, rankMatches, similarity } from "../scoreMatch";
+import {
+  calculateMatch,
+  calculateMatchCoverage,
+  normalizeMatchScore,
+  rankMatches,
+  similarity,
+} from "../scoreMatch";
 import type {
   FeatureVector,
   MangaFeatureEvidence,
@@ -108,6 +114,29 @@ test("unknown manga features are excluded from evaluation instead of filled", ()
   const result = calculateMatch(user, mangaProfile("unknown", { action: null, tension: null }));
   assert.equal(result.evaluatedFeatureCount, 0);
   assert.equal(result.displayScore, null);
+});
+
+test("coverage ignores unknown values and counts an explicit zero", () => {
+  const user = userProfile({ action: 0.9, tension: 0.8 });
+  const unknown = mangaProfile("unknown-coverage", { action: null, tension: 0 });
+  const coverage = calculateMatchCoverage(user, unknown);
+  assert.equal(coverage.requestedWeight, 2);
+  assert.equal(coverage.evaluatedWeight, 1);
+  assert.equal(coverage.ratio, 0.5);
+  assert.equal(calculateMatch(user, unknown).evaluatedFeatureCount, 1);
+});
+
+test("lower relevant feature coverage lowers confidence without inventing a score input", () => {
+  const user = userProfile({ action: 0.9, tension: 0.8, complexity: 0.6, catharsis: 0.8 });
+  const full = calculateMatch(user, mangaProfile("full-coverage", {
+    action: 0.9, tension: 0.8, complexity: 0.6, catharsis: 0.8,
+  }));
+  const partial = calculateMatch(user, mangaProfile("partial-coverage", {
+    action: 0.9, tension: null, complexity: null, catharsis: null,
+  }));
+  assert.equal(full.coverage.ratio, 1);
+  assert.equal(partial.coverage.ratio, 0.25);
+  assert.ok(full.confidenceScore > partial.confidenceScore);
 });
 
 test("answer rules merge competing answers by weighted average", () => {

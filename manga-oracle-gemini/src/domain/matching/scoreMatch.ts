@@ -13,6 +13,7 @@ import type {
   MangaFeatureKey,
   MangaFeatureProfile,
   MatchResult,
+  MatchCoverage,
   MatchTrait,
   SafetyFeatureKey,
   UserPreferenceProfile,
@@ -82,7 +83,7 @@ function calculateMangaConfidence(
   const known = [...relevantKeys]
     .map((key) => manga.features[key])
     .filter(isKnownEvidence);
-  const coverage = known.length / relevantKeys.size;
+  const coverage = calculateMatchCoverage(user, manga).ratio;
   const averageConfidence = known.length
     ? known.reduce((sum, item) => sum + clamp01(item.confidence), 0) / known.length
     : 0;
@@ -97,6 +98,41 @@ function calculateMangaConfidence(
       + provenanceCoverage * 0.15
       + reviewScore * 0.05,
   );
+}
+
+export function calculateMatchCoverage(
+  user: UserPreferenceProfile,
+  manga: MangaFeatureProfile,
+): MatchCoverage {
+  let requestedWeight = 0;
+  let evaluatedWeight = 0;
+
+  (Object.entries(user.features) as Array<[
+    MangaFeatureKey,
+    UserPreferenceProfile["features"][MangaFeatureKey],
+  ]>).forEach(([key, preference]) => {
+    if (!preference || SAFETY_FEATURE_KEYS.has(key as SafetyFeatureKey)) return;
+    const weight = clamp01(preference.importance);
+    requestedWeight += weight;
+    if (isKnownEvidence(manga.features[key])) evaluatedWeight += weight;
+  });
+
+  (Object.entries(user.avoidances) as Array<[
+    SafetyFeatureKey,
+    UserPreferenceProfile["avoidances"][SafetyFeatureKey],
+  ]>).forEach(([key, avoidance]) => {
+    if (!avoidance || avoidance.mode === "allow") return;
+    requestedWeight += 1;
+    if (isKnownEvidence(manga.features[key])) evaluatedWeight += 1;
+  });
+
+  return {
+    requestedWeight: Number(requestedWeight.toFixed(6)),
+    evaluatedWeight: Number(evaluatedWeight.toFixed(6)),
+    ratio: requestedWeight > 0
+      ? Number(clamp01(evaluatedWeight / requestedWeight).toFixed(6))
+      : 0,
+  };
 }
 
 function calculateConfidence(user: UserPreferenceProfile, manga: MangaFeatureProfile): number {
@@ -230,6 +266,7 @@ export function calculateMatch(
   const rawScore = clamp01(positiveScore - safetyPenalty);
   const excluded = excludedReasons.length > 0;
   const confidenceScore = calculateConfidence(user, manga);
+  const coverage = calculateMatchCoverage(user, manga);
   const hasEnoughData = evaluatedFeatureCount >= MATCH_ENGINE_CONFIG.minimumFeatureCount;
   const displayScore = !excluded && user.diagnosisType !== "none" && hasEnoughData
     ? normalizeMatchScore(rawScore)
@@ -253,6 +290,7 @@ export function calculateMatch(
     cautionTraits,
     excludedReasons: [...new Set(excludedReasons)],
     evaluatedFeatureCount,
+    coverage,
     reason: buildReason(matchedTraits, cautionTraits, excludedReasons),
   };
 }

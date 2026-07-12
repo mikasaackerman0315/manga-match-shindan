@@ -151,7 +151,14 @@ export type MatchResult = {
   cautionTraits: CautionTrait[];
   excludedReasons: string[];
   evaluatedFeatureCount: number;
+  coverage: MatchCoverage;
   reason: string;
+};
+
+export type MatchCoverage = {
+  requestedWeight: number;
+  evaluatedWeight: number;
+  ratio: number;
 };
 
 export type AnswerFeatureRule = Partial<

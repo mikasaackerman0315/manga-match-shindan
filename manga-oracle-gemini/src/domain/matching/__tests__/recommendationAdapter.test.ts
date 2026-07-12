@@ -37,6 +37,11 @@ function matchResult(
     evaluatedFeatureCount: 6,
     reason: "test result",
     ...overrides,
+    coverage: overrides.coverage ?? {
+      requestedWeight: 6,
+      evaluatedWeight: 6,
+      ratio: 1,
+    },
   };
 }
 
