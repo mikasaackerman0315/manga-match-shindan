@@ -65,6 +65,7 @@ test("ranking flag reorders only scored slots and preserves unscored candidates"
   };
   const result = attachMatchingV2(payload, {
     enabled: true,
+    pilotProfilesEnabled: true,
     rankingEnabled: true,
     answers: diagnosisAnswers,
     diagnosisType: "detailed",
@@ -102,6 +103,7 @@ test("enabled V2 enriches only pilot titles without changing order", () => {
   };
   const result = attachMatchingV2(payload, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
     diagnosisType: "detailed",
   });
@@ -119,10 +121,10 @@ test("enabled V2 enriches only pilot titles without changing order", () => {
 test("V2 score is independent from Gemini wording and legacy rank", () => {
   const first = attachMatchingV2({
     recommendations: [{ id: "one_piece", rank: 1, reason: "first wording" }],
-  }, { enabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
+  }, { enabled: true, pilotProfilesEnabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
   const second = attachMatchingV2({
     recommendations: [{ id: "one_piece", rank: 17, reason: "completely different wording" }],
-  }, { enabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
+  }, { enabled: true, pilotProfilesEnabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
 
   assert.equal(first.recommendations?.[0].matchScore, second.recommendations?.[0].matchScore);
   assert.equal(first.recommendations?.[0].matchConfidence?.score, second.recommendations?.[0].matchConfidence?.score);
@@ -141,6 +143,7 @@ test("blocked pilot titles are removed while remaining recommendation order is p
   };
   const result = attachMatchingV2AndFilter(payload, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
     diagnosisType: "detailed",
     calculateMatchFn: (_user, manga) => (
@@ -163,6 +166,7 @@ test("dislike cautions remain in the final recommendation array", () => {
     recommendations: [{ id: "one_piece", rank: 1 }],
   }, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
     diagnosisType: "detailed",
     calculateMatchFn: (_user, manga) => matchResult(manga.mangaId, {
@@ -186,11 +190,13 @@ test("unscored non-pilot, disabled, and calculation-error recommendations are re
   context.mock.method(console, "error", () => {});
   const nonPilot = attachMatchingV2AndFilter({ recommendations: [{ id: "non_pilot_title" }] }, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
   });
   const disabled = attachMatchingV2AndFilter({ recommendations: [{ id: "one_piece" }] }, { enabled: false });
   const failed = attachMatchingV2AndFilter({ recommendations: [{ id: "one_piece" }] }, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
     calculateMatchFn: () => { throw new Error("test calculation failure"); },
   });
@@ -219,6 +225,7 @@ test("normal, preview, and fallback payload shapes all remove blocked recommenda
   payloads.forEach((payload) => {
     const result = attachMatchingV2AndFilter(payload, {
       enabled: true,
+      pilotProfilesEnabled: true,
       answers: diagnosisAnswers,
       calculateMatchFn: (_user, manga) => matchResult(manga.mangaId, {
         displayScore: null,
@@ -235,7 +242,7 @@ test("fallback payloads still receive the same pilot enrichment", () => {
   const result = attachMatchingV2({
     fallback: true,
     recommendations: [{ id: "blue_lock", rank: 1 }],
-  }, { enabled: true, answers: { elements: ["sports"] }, diagnosisType: "simple" });
+  }, { enabled: true, pilotProfilesEnabled: true, answers: { elements: ["sports"] }, diagnosisType: "simple" });
 
   assert.equal(result.fallback, true);
   assert.equal(result.recommendations?.[0].matchVersion, MATCHING_V2_RESPONSE_VERSION);
@@ -249,6 +256,7 @@ test("a V2 calculation failure does not drop the recommendation payload", (conte
     recommendations: [{ id: "one_piece", rank: 1, reason: "keep this" }],
   }, {
     enabled: true,
+    pilotProfilesEnabled: true,
     answers: diagnosisAnswers,
     diagnosisType: "detailed",
     calculateMatchFn: () => { throw new Error("test calculation failure"); },
@@ -263,7 +271,7 @@ test("a V2 calculation failure does not drop the recommendation payload", (conte
 test("V2 can calculate without optional free text", () => {
   const result = attachMatchingV2({
     recommendations: [{ id: "frieren", rank: 1 }],
-  }, { enabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
+  }, { enabled: true, pilotProfilesEnabled: true, answers: diagnosisAnswers, diagnosisType: "detailed" });
 
   assert.equal(typeof result.recommendations?.[0].matchScore, "number");
 });
