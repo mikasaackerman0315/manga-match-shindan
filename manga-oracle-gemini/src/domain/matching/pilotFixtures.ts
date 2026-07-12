@@ -1,4 +1,5 @@
 import { buildUserPreferenceFromAnswers } from "./buildUserPreference";
+import { applyFeatureReviewMetadata } from "./featureReviewMetadata";
 import type {
   FeatureVector,
   MangaFeatureEvidence,
@@ -38,7 +39,7 @@ function pilotProfile(
   };
 }
 
-export const PILOT_MANGA_FEATURES: MangaFeatureProfile[] = [
+export const LEGACY_PILOT_MANGA_FEATURES: MangaFeatureProfile[] = [
   pilotProfile("one_piece", "ONE PIECE", {
     action: 0.9, comedy: 0.6, fantasy: 0.8, adventure: 1, drama: 0.75,
     storySpeed: 0.72, complexity: 0.65, darkness: 0.35, emotionalWeight: 0.8,
@@ -148,6 +149,10 @@ export const PILOT_MANGA_FEATURES: MangaFeatureProfile[] = [
   }),
 ];
 
+export const PILOT_MANGA_FEATURES: MangaFeatureProfile[] = applyFeatureReviewMetadata(
+  LEGACY_PILOT_MANGA_FEATURES,
+);
+
 type PilotUser = {
   id: string;
   label: string;
@@ -234,4 +239,3 @@ export const PILOT_USERS: PilotUser[] = [
     }),
   },
 ];
-

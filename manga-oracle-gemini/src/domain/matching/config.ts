@@ -1,4 +1,9 @@
-import type { MangaFeatureKey, SafetyFeatureKey } from "./types";
+import type {
+  AvoidancePreference,
+  BlockSensitivity,
+  MangaFeatureKey,
+  SafetyFeatureKey,
+} from "./types";
 
 export type MatchCategory =
   | "genre"
@@ -135,3 +140,48 @@ export const MATCH_ENGINE_CONFIG = {
   },
 } as const;
 
+export const CALIBRATED_BLOCK_THRESHOLDS: Partial<Record<SafetyFeatureKey, number>> = {
+  violence: 0.65,
+  gore: 0.65,
+  sexualContent: 0.5,
+  disturbingContent: 0.65,
+  psychologicalStress: 0.65,
+  characterDeath: 0.65,
+};
+
+export const CALIBRATED_BLOCK_MIN_CONFIDENCE = 0.8;
+
+export const BLOCK_SENSITIVITY_THRESHOLDS: Record<BlockSensitivity, number> = {
+  avoid_moderate_and_above: 0.5,
+  avoid_strong_and_above: 0.65,
+  avoid_extreme_only: 0.8,
+};
+
+export function isCalibratedBlockPolicyEnabled(
+  value = process.env.MATCHING_V2_CALIBRATED_BLOCK_ENABLED,
+): boolean {
+  return `${value || ""}`.trim().toLowerCase() === "true";
+}
+
+export function resolveBlockPolicy(
+  feature: SafetyFeatureKey,
+  avoidance: AvoidancePreference,
+  enabled = isCalibratedBlockPolicyEnabled(),
+): { threshold: number; minimumConfidence: number } {
+  if (!enabled) {
+    return {
+      threshold: avoidance.threshold,
+      minimumConfidence: MATCH_ENGINE_CONFIG.minimumBlockConfidence,
+    };
+  }
+
+  const sensitivityThreshold = avoidance.sensitivity
+    ? BLOCK_SENSITIVITY_THRESHOLDS[avoidance.sensitivity]
+    : undefined;
+  return {
+    threshold: sensitivityThreshold
+      ?? CALIBRATED_BLOCK_THRESHOLDS[feature]
+      ?? avoidance.threshold,
+    minimumConfidence: CALIBRATED_BLOCK_MIN_CONFIDENCE,
+  };
+}

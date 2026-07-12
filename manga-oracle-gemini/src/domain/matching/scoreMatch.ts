@@ -3,6 +3,7 @@ import {
   FEATURE_LABELS_JA,
   MATCH_CATEGORY_WEIGHTS,
   MATCH_ENGINE_CONFIG,
+  resolveBlockPolicy,
   SAFETY_FEATURE_KEYS,
   type MatchCategory,
 } from "./config";
@@ -190,7 +191,8 @@ export function calculateMatch(
 
     evaluatedFeatureCount += 1;
     evaluatedAvoidanceCount += 1;
-    const threshold = clamp01(avoidance.threshold);
+    const blockPolicy = resolveBlockPolicy(key as SafetyFeatureKey, avoidance);
+    const threshold = clamp01(blockPolicy.threshold);
     const actual = evidence.value;
     const severity = actual <= threshold
       ? 0
@@ -200,7 +202,7 @@ export function calculateMatch(
     if (
       avoidance.mode === "block"
       && actual >= threshold
-      && evidenceConfidence >= MATCH_ENGINE_CONFIG.minimumBlockConfidence
+      && evidenceConfidence >= blockPolicy.minimumConfidence
     ) {
       excludedReasons.push(`${FEATURE_LABELS_JA[key]}を避ける設定に該当`);
     }

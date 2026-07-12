@@ -47,6 +47,22 @@ export type FeatureVector = Partial<Record<MangaFeatureKey, number | null>>;
 
 export type FeatureStatus = "pending" | "active" | "needs_review" | "rejected";
 
+export type FeatureReviewStatus =
+  | "approved"
+  | "approved_provisionally"
+  | "hold"
+  | "not_reviewed";
+
+export type FeatureReviewMetadata = {
+  mangaId: string;
+  feature: MangaFeatureKey;
+  value: number | null;
+  confidence: number;
+  reviewStatus: FeatureReviewStatus;
+  evidenceIds: string[];
+  reviewedAt: string | null;
+};
+
 export type MangaFeatureEvidence = {
   key: MangaFeatureKey;
   value: number | null;
@@ -87,7 +103,13 @@ export type SafetyFeatureKey =
 export type AvoidancePreference = {
   mode: "allow" | "dislike" | "block";
   threshold: number;
+  sensitivity?: BlockSensitivity;
 };
+
+export type BlockSensitivity =
+  | "avoid_moderate_and_above"
+  | "avoid_strong_and_above"
+  | "avoid_extreme_only";
 
 export type DiagnosisType = "none" | "simple" | "detailed";
 
@@ -137,4 +159,3 @@ export type AnswerFeatureRule = Partial<
 >;
 
 export type DiagnosisAnswers = Record<string, string[] | string | undefined>;
-
