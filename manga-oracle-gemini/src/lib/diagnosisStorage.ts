@@ -30,9 +30,12 @@ export function isStoredDiagnosis(value: unknown, now = Date.now()): value is St
   if (typeof value.id !== "string" || typeof value.savedAt !== "string" || typeof value.expiresAt !== "string") return false;
   if (value.diagnosisType !== "simple" && value.diagnosisType !== "detailed") return false;
   if (!isRecord(value.answers) || typeof value.freeText !== "string" || !isRecord(value.result)) return false;
+  if (!Object.values(value.answers).every((answer) => Array.isArray(answer) && answer.every((item) => typeof item === "string"))) return false;
   if (!Array.isArray(value.result.recommendations)) return false;
+  if (!value.result.recommendations.every((item) => isRecord(item) && typeof item.id === "string" && item.id.length > 0)) return false;
+  const savedAt = Date.parse(value.savedAt);
   const expiresAt = Date.parse(value.expiresAt);
-  return Number.isFinite(expiresAt) && expiresAt > now;
+  return Number.isFinite(savedAt) && Number.isFinite(expiresAt) && expiresAt > savedAt && expiresAt > now;
 }
 
 export function saveDiagnosisSnapshot(input: {

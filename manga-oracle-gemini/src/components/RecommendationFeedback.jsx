@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { loadDiagnosisSnapshot } from "@/lib/diagnosisStorage";
-import { saveRecommendationFeedback } from "@/lib/recommendationFeedback";
+import {
+  clearRecommendationHide,
+  getLatestRecommendationFeedback,
+  loadRecommendationFeedback,
+  saveRecommendationFeedback,
+} from "@/lib/recommendationFeedback";
 import { trackEvent } from "@/app/analytics";
 
 const OPTIONS = [
@@ -19,9 +24,15 @@ const REASONS = [
   ["characters", "キャラクター"], ["art", "絵柄"], ["other", "その他"],
 ];
 
-export default function RecommendationFeedback({ mangaId, title }) {
+export default function RecommendationFeedback({ mangaId, title, onHiddenChange }) {
   const [selected, setSelected] = useState("");
   const [reason, setReason] = useState("");
+
+  useEffect(() => {
+    const latest = getLatestRecommendationFeedback(loadRecommendationFeedback(), mangaId);
+    setSelected(latest?.kind || "");
+    setReason(latest?.reason || "");
+  }, [mangaId]);
 
   const select = (kind, nextReason = null) => {
     const diagnosis = loadDiagnosisSnapshot();
@@ -34,8 +45,28 @@ export default function RecommendationFeedback({ mangaId, title }) {
     });
     if (!saved) return;
     setSelected(kind);
+    onHiddenChange?.(mangaId, kind === "hide");
     trackEvent("recommendation_feedback", { manga_id: mangaId, feedback_kind: kind });
   };
+
+  const unhide = () => {
+    if (!clearRecommendationHide(mangaId)) return;
+    setSelected("");
+    setReason("");
+    onHiddenChange?.(mangaId, false);
+    trackEvent("recommendation_feedback", { manga_id: mangaId, feedback_kind: "hide_cleared" });
+  };
+
+  if (selected === "hide") {
+    return (
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-black/12 bg-black/[0.025] px-3 py-2">
+        <span className="text-[11px] font-bold text-black/58">今後のおすすめに表示しません</span>
+        <button type="button" onClick={unhide} className="shrink-0 text-[11px] font-black text-[#c0392b] hover:underline">
+          非表示を解除
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-3 flex flex-wrap gap-1.5" aria-label="このおすすめへの感想">

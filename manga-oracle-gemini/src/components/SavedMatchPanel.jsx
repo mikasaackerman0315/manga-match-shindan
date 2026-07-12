@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { loadDiagnosisSnapshot } from "@/lib/diagnosisStorage";
+import { getHiddenMangaIds } from "@/lib/recommendationFeedback";
 import RecommendationFeedback from "./RecommendationFeedback";
 
 const confidenceLabels = { low: "低", medium: "中", high: "高" };
@@ -11,10 +12,41 @@ export default function SavedMatchPanel({ mangaId, title }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
     const diagnosis = loadDiagnosisSnapshot();
-    const recommendation = diagnosis?.result?.recommendations?.find?.((item) => item?.id === mangaId);
-    setMatch(recommendation || null);
-    setLoaded(true);
+    if (!diagnosis) {
+      setMatch(null);
+      setLoaded(true);
+      return () => controller.abort();
+    }
+
+    fetch("/api/recommend/restore", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        diagnosisType: diagnosis.diagnosisType,
+        answers: diagnosis.answers,
+        freeText: diagnosis.freeText,
+        recommendations: diagnosis.result.recommendations,
+        excludedMangaIds: getHiddenMangaIds(),
+      }),
+    })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("restore_failed")))
+      .then((payload) => {
+        if (!active) return;
+        const recommendation = payload?.recommendations?.find?.((item) => item?.id === mangaId);
+        setMatch(recommendation || null);
+      })
+      .catch((error) => {
+        if (active && error?.name !== "AbortError") setMatch(null);
+      })
+      .finally(() => { if (active) setLoaded(true); });
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [mangaId]);
 
   if (!loaded) return <div className="h-32 animate-pulse rounded-lg bg-black/[0.03]" />;
@@ -24,6 +56,7 @@ export default function SavedMatchPanel({ mangaId, title }) {
         <h2 className="text-lg font-black">あなたとの相性</h2>
         <p className="mt-4 text-sm leading-7 text-black/68">診断結果を保存すると、この作品との根拠がある相性をここで確認できます。</p>
         <a href="/?start=1" className="mt-5 flex min-h-[44px] items-center justify-center rounded-lg bg-[#c0392b] px-5 text-sm font-black text-white hover:bg-[#a92f23]">漫画診断を始める →</a>
+        <RecommendationFeedback mangaId={mangaId} title={title} />
       </div>
     );
   }

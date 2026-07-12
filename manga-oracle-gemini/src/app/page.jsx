@@ -9,7 +9,9 @@ import WatchLaterButton from "@/components/WatchLaterButton";
 import RecommendationFeedback from "@/components/RecommendationFeedback";
 import { filterVisibleRecommendations, getMatchPresentation } from "@/domain/matching/presentation";
 import { getDiagnosisType, trackEvent } from "./analytics";
-import { saveDiagnosisSnapshot } from "@/lib/diagnosisStorage";
+import { clearDiagnosisSnapshot, loadDiagnosisSnapshot, saveDiagnosisSnapshot } from "@/lib/diagnosisStorage";
+import { getHiddenMangaIds } from "@/lib/recommendationFeedback";
+import { sanitizeStoredAnswers } from "@/domain/matching/diagnosisRestore";
 
 const USE_NEW_HOME = true;
 const modeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -474,7 +476,7 @@ function buildResultInsights(recommendations = [], language = "ja", userProfile 
   };
 }
 
-function ResultDashboardCard({ rec, index, language, t, featured = false }) {
+function ResultDashboardCard({ rec, index, language, t, featured = false, onHiddenChange }) {
   const title = getDisplayTitle(rec, language);
   const tags = (rec.tags || []).slice(0, 4);
   const match = getMatchPresentation(rec, language);
@@ -561,7 +563,7 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
         </div>
         <div className="mt-4">
           <StoreLinks title={title} compact pageType="diagnosis_result" />
-          <RecommendationFeedback mangaId={rec.id} title={title} />
+          <RecommendationFeedback mangaId={rec.id} title={title} onHiddenChange={onHiddenChange} />
           <WatchLaterButton item={rec} sourceContext="診断結果" compact className="mt-2 w-full justify-center" />
         </div>
       </div>
@@ -569,10 +571,11 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
   );
 }
 
-function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, onShare }) {
+function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, onShare, restoredAt, onDeleteSaved, onHiddenChange }) {
   const recommendations = filterVisibleRecommendations(results?.recommendations || []);
   const insights = buildResultInsights(recommendations, language, results?.userProfile || "");
-  const nowLabel = new Date().toLocaleString(language === "ja" ? "ja-JP" : "en-US", {
+  const diagnosedAt = restoredAt && Number.isFinite(Date.parse(restoredAt)) ? new Date(restoredAt) : new Date();
+  const nowLabel = diagnosedAt.toLocaleString(language === "ja" ? "ja-JP" : "en-US", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -608,6 +611,11 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
                 <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4L19 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
               <h2 className="mt-5 text-lg font-black text-[#c0392b]">{language === "ja" ? "診断が完了しました！" : "Diagnosis Complete"}</h2>
+              {restoredAt && (
+                <div className="mt-3 rounded-md border border-[#e9afa8]/70 bg-[#fff6f4] px-3 py-2 text-xs font-black text-[#c0392b]">
+                  {language === "ja" ? "前回の診断結果" : "Previous diagnosis"}
+                </div>
+              )}
               <p className="mt-3 text-sm leading-7 text-black/70">
                 {language === "ja" ? `あなたに合う漫画を${recommendations.length}作品見つけました` : `Found ${recommendations.length} manga matches for you.`}
               </p>
@@ -617,6 +625,11 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
               <button type="button" onClick={onRetake} className="mt-2 flex h-11 w-full items-center justify-center rounded-md border border-black/18 bg-white text-sm font-black transition hover:border-[#c0392b] hover:text-[#c0392b]">
                 {language === "ja" ? "もう一度診断する" : "Retake"}
               </button>
+              {restoredAt && (
+                <button type="button" onClick={onDeleteSaved} className="mt-3 text-xs font-bold text-black/46 transition hover:text-[#c0392b]">
+                  {language === "ja" ? "保存済み診断を削除" : "Delete saved diagnosis"}
+                </button>
+              )}
             </section>
 
             <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
@@ -677,7 +690,7 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
 
             <div className="space-y-4">
               {recommendations.map((rec, index) => (
-                <ResultDashboardCard key={`${rec.rank || index}-${rec.title_en || rec.title_ja}`} rec={rec} index={index} language={language} t={t} featured={index === 0} />
+                <ResultDashboardCard key={`${rec.rank || index}-${rec.title_en || rec.title_ja}`} rec={rec} index={index} language={language} t={t} featured={index === 0} onHiddenChange={onHiddenChange} />
               ))}
             </div>
 
@@ -1505,6 +1518,7 @@ export default function App() {
   const [answers, setAnswers] = useState({});
   const [freeText, setFreeText] = useState("");
   const [results, setResults] = useState(null);
+  const [restoredAt, setRestoredAt] = useState(null);
   const [error, setError] = useState(null);
   const [loadingStep, setLoadingStep] = useState(0);
   const [loadingMangaIndex, setLoadingMangaIndex] = useState(0);
@@ -1517,9 +1531,46 @@ export default function App() {
   const loadingRecommendations = useMemo(() => getLoadingRecommendations(answers, language, loadingMangaSeed), [answers, language, loadingMangaSeed]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("start") === "1") {
+    if (typeof window === "undefined") return undefined;
+    if (new URLSearchParams(window.location.search).get("start") === "1") {
       setScreen("mode");
+      return undefined;
     }
+
+    const snapshot = loadDiagnosisSnapshot();
+    if (!snapshot) return undefined;
+    const controller = new AbortController();
+    const restoredMode = snapshot.diagnosisType === "simple" ? "simple" : "detailed";
+    const questions = restoredMode === "simple" ? QUESTIONS_SIMPLE : QUESTIONS_DETAILED;
+    const restoredAnswers = sanitizeStoredAnswers(snapshot.answers, questions);
+
+    fetch("/api/recommend/restore", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        diagnosisType: snapshot.diagnosisType,
+        answers: restoredAnswers,
+        freeText: snapshot.freeText,
+        recommendations: snapshot.result.recommendations,
+        excludedMangaIds: getHiddenMangaIds(),
+      }),
+    })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("restore_failed")))
+      .then((restored) => {
+        const recommendations = filterVisibleRecommendations(restored?.recommendations || []);
+        if (recommendations.length === 0) return;
+        setMode(restoredMode);
+        setAnswers(restoredAnswers);
+        setFreeText(snapshot.freeText || "");
+        setResults({ ...snapshot.result, ...restored, recommendations });
+        setRestoredAt(snapshot.savedAt);
+        setScreen("results");
+      })
+      .catch((restoreError) => {
+        if (restoreError?.name !== "AbortError") console.warn("Saved diagnosis was not restored:", restoreError);
+      });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -1537,6 +1588,7 @@ export default function App() {
     setAnswers({});
     setFreeText("");
     setCurrentQ(0);
+    setRestoredAt(null);
     prefetchRef.current = { key: "", promise: null };
     setScreen("quiz");
   };
@@ -1547,6 +1599,7 @@ export default function App() {
     freeText: nextFreeText,
     language,
     diagnosisType: mode === "simple" ? "simple" : "detailed",
+    excludedMangaIds: getHiddenMangaIds(),
   });
 
   const requestRecommendation = async (body) => {
@@ -1644,7 +1697,9 @@ export default function App() {
         ? await prefetchRef.current.promise
         : null;
       const data = prefetched || await requestRecommendation(body);
-      const visibleRecommendations = filterVisibleRecommendations(data.recommendations || []);
+      const hiddenIds = new Set(getHiddenMangaIds());
+      const visibleRecommendations = filterVisibleRecommendations(data.recommendations || [])
+        .filter((recommendation) => !hiddenIds.has(recommendation?.id));
       const sanitizedData = { ...data, recommendations: visibleRecommendations };
       const resultCount = visibleRecommendations.length;
       if (resultCount === 0) throw new Error("empty_result");
@@ -1656,6 +1711,7 @@ export default function App() {
         freeText,
         result: sanitizedData,
       });
+      setRestoredAt(null);
       trackEvent("diagnosis_complete", {
         diagnosis_type: diagnosisType,
         result_count: resultCount,
@@ -1677,13 +1733,33 @@ export default function App() {
   };
 
   const reset = () => {
+    clearDiagnosisSnapshot();
     setAnswers({});
     setFreeText("");
     setCurrentQ(0);
     setResults(null);
+    setRestoredAt(null);
     setLoadingStep(0);
     prefetchRef.current = { key: "", promise: null };
     setScreen("landing");
+  };
+
+  const deleteSavedDiagnosis = () => {
+    clearDiagnosisSnapshot();
+    setResults(null);
+    setRestoredAt(null);
+    setAnswers({});
+    setFreeText("");
+    setCurrentQ(0);
+    setScreen("landing");
+  };
+
+  const handleHiddenChange = (mangaId, hidden) => {
+    if (!hidden) return;
+    setResults((current) => current ? {
+      ...current,
+      recommendations: (current.recommendations || []).filter((recommendation) => recommendation?.id !== mangaId),
+    } : current);
   };
 
   const shareResults = async () => {
@@ -2057,6 +2133,9 @@ export default function App() {
           t={t}
           onRetake={reset}
           onShare={shareResults}
+          restoredAt={restoredAt}
+          onDeleteSaved={deleteSavedDiagnosis}
+          onHiddenChange={handleHiddenChange}
         />
       )}
     </div>

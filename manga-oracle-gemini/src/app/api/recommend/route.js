@@ -16,6 +16,11 @@ import { CORE_DB_EXTRA3 } from "@/data/coreDB_extra3";
 import { CORE_DB_EXTRA4 } from "@/data/coreDB_extra4";
 import { CORE_DB_EXTRA5 } from "@/data/coreDB_extra5";
 import { attachMatchingV2AndFilter } from "@/domain/matching/recommendationAdapter";
+import {
+  filterExcludedCandidatePool,
+  filterExcludedPayload,
+  sanitizeExcludedMangaIds,
+} from "@/domain/matching/recommendationExclusions";
 
 // 既存207作品 + 追加193作品 + 追加600作品 + 追加500作品 + 追加300作品 = 計1800作品
 const CORE_DB_RAW = [...CORE_DB_BASE, ...CORE_DB_EXTRA, ...CORE_DB_EXTRA2, ...CORE_DB_EXTRA3, ...CORE_DB_EXTRA4, ...CORE_DB_EXTRA5];
@@ -1289,14 +1294,16 @@ function enforceRecommendationFit(payload, signals, language) {
   };
 }
 
-function ensureNonEmptyRecommendations(payload, signals, language) {
+function ensureNonEmptyRecommendations(payload, signals, language, candidatePool = null, excludedMangaIds = []) {
   if (payload?.recommendations?.length > 0) return payload;
 
   const seen = new Set();
+  const excluded = new Set(sanitizeExcludedMangaIds(excludedMangaIds));
   const recommendations = [];
-  const scored = scoreCandidatePool(signals);
+  const scored = candidatePool || filterExcludedCandidatePool(scoreCandidatePool(signals), excludedMangaIds);
 
   for (const { manga, matchedTags } of scored) {
+    if (excluded.has(manga.id)) continue;
     if (violatesFreeTextAvoidance(manga, signals)) continue;
     const key = normalizeMangaTitle(manga.title_ja || manga.title_en || manga.id);
     if (key && seen.has(key)) continue;
@@ -1310,6 +1317,7 @@ function ensureNonEmptyRecommendations(payload, signals, language) {
 
   if (recommendations.length < FALLBACK_RESULT_LIMIT) {
     for (const manga of CORE_DB_UNIQUE) {
+      if (excluded.has(manga.id)) continue;
       const key = normalizeMangaTitle(manga.title_ja || manga.title_en || manga.id);
       if (key && seen.has(key)) continue;
       if (key) seen.add(key);
@@ -1337,7 +1345,7 @@ function ensureNonEmptyRecommendations(payload, signals, language) {
   };
 }
 
-async function requestGeminiRecommendation(prompt, apiKey, signals, language, useGoogleSearch = true) {
+async function requestGeminiRecommendation(prompt, apiKey, signals, language, candidatePool, excludedMangaIds, useGoogleSearch = true) {
   let lastError;
 
   for (let attempt = 0; attempt < GEMINI_MAX_ATTEMPTS; attempt += 1) {
@@ -1373,7 +1381,8 @@ async function requestGeminiRecommendation(prompt, apiKey, signals, language, us
         const fullText = extractText(data);
         const parsed = extractJSON(fullText);
         if (!validateResponse(parsed)) throw new Error("Gemini response did not match expected shape.");
-        return ensureNonEmptyRecommendations(enforceRecommendationFit(enrichRecommendations(parsed), signals, language), signals, language);
+        const filtered = filterExcludedPayload(enforceRecommendationFit(enrichRecommendations(parsed), signals, language), excludedMangaIds);
+        return ensureNonEmptyRecommendations(filtered, signals, language, candidatePool, excludedMangaIds);
       }
     } catch (err) {
       lastError = err;
@@ -1390,10 +1399,17 @@ async function requestGeminiRecommendation(prompt, apiKey, signals, language, us
   throw lastError || new Error("Gemini recommendation failed.");
 }
 
-function buildFallbackResponse(answers, questions, freeText, language, candidatePool = null) {
+function buildFallbackResponse(answers, questions, freeText, language, candidatePool = null, excludedMangaIds = []) {
   const signals = buildPreferenceSignals(answers, questions, freeText, language);
-  const fallbackPool = candidatePool || selectCandidatePool(signals);
-  const fallback = ensureNonEmptyRecommendations(enforceRecommendationFit(buildPreviewResponse(answers, questions, freeText, language, fallbackPool), signals, language), signals, language);
+  const fallbackPool = filterExcludedCandidatePool(candidatePool || selectCandidatePool(signals), excludedMangaIds);
+  const preview = buildPreviewResponse(answers, questions, freeText, language, fallbackPool, excludedMangaIds);
+  const fallback = ensureNonEmptyRecommendations(
+    filterExcludedPayload(enforceRecommendationFit(preview, signals, language), excludedMangaIds),
+    signals,
+    language,
+    fallbackPool,
+    excludedMangaIds,
+  );
   return {
     fallback: true,
     userProfile: language === "en"
@@ -1403,9 +1419,9 @@ function buildFallbackResponse(answers, questions, freeText, language, candidate
   };
 }
 
-function buildPreviewResponse(answers, questions = [], freeText = "", language = "ja", candidatePool = null) {
+function buildPreviewResponse(answers, questions = [], freeText = "", language = "ja", candidatePool = null, excludedMangaIds = []) {
   const signals = buildPreferenceSignals(answers, questions, freeText, language);
-  const scored = candidatePool || selectCandidatePool(signals);
+  const scored = filterExcludedCandidatePool(candidatePool || selectCandidatePool(signals), excludedMangaIds);
 
   const seenTitles = new Set();
   const picked = [];
@@ -1426,21 +1442,24 @@ function buildPreviewResponse(answers, questions = [], freeText = "", language =
   };
 }
 
-function addMatchingV2Fields(payload, { answers, diagnosisType, freeText }, candidatePool) {
+function addMatchingV2Fields(payload, { answers, diagnosisType, freeText }, candidatePool, excludedMangaIds = []) {
   const legacyScores = Object.fromEntries(
     (candidatePool || []).map(({ manga, score }) => [manga.id, Number(score)]),
   );
   try {
-    return attachMatchingV2AndFilter(payload, {
+    const filteredPayload = filterExcludedPayload(payload, excludedMangaIds);
+    const attached = attachMatchingV2AndFilter(filteredPayload, {
       answers,
       diagnosisType,
       freeText,
       legacyScores,
       logComparisons: process.env.NODE_ENV !== "production",
     });
+    return filterExcludedPayload(attached, excludedMangaIds);
   } catch (error) {
     console.error("Matching V2 adapter failed. Returning recommendations without scores:", error);
-    return attachMatchingV2AndFilter(payload, { enabled: false });
+    const fallback = attachMatchingV2AndFilter(filterExcludedPayload(payload, excludedMangaIds), { enabled: false });
+    return filterExcludedPayload(fallback, excludedMangaIds);
   }
 }
 
@@ -1461,6 +1480,7 @@ export async function POST(req) {
 
     const body = await req.json();
     const { answers, questions, freeText, language, diagnosisType } = body;
+    const excludedMangaIds = sanitizeExcludedMangaIds(body?.excludedMangaIds);
 
     if (!answers || !questions) {
       return NextResponse.json({ error: "Missing answers or questions." }, { status: 400 });
@@ -1468,13 +1488,13 @@ export async function POST(req) {
 
     const requestLanguage = language || "ja";
     const signals = buildPreferenceSignals(answers, questions, freeText, requestLanguage);
-    const candidatePool = selectCandidatePool(signals);
+    const candidatePool = filterExcludedCandidatePool(selectCandidatePool(signals), excludedMangaIds);
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       if (process.env.NODE_ENV !== "production") {
-        const preview = buildPreviewResponse(answers, questions, freeText, requestLanguage, candidatePool);
-        return NextResponse.json(addMatchingV2Fields(preview, { answers, diagnosisType, freeText }, candidatePool));
+        const preview = buildPreviewResponse(answers, questions, freeText, requestLanguage, candidatePool, excludedMangaIds);
+        return NextResponse.json(addMatchingV2Fields(preview, { answers, diagnosisType, freeText }, candidatePool, excludedMangaIds));
       }
       return NextResponse.json({ error: "Server misconfiguration: missing API key." }, { status: 500 });
     }
@@ -1482,12 +1502,12 @@ export async function POST(req) {
     const prompt = buildPrompt(answers, questions, freeText, requestLanguage, candidatePool);
     // Gemini 2.5 Flash 呼び出し（JSONレスポンス優先）
     try {
-      const parsed = await requestGeminiRecommendation(prompt, apiKey, signals, requestLanguage, true);
-      return NextResponse.json(addMatchingV2Fields(parsed, { answers, diagnosisType, freeText }, candidatePool));
+      const parsed = await requestGeminiRecommendation(prompt, apiKey, signals, requestLanguage, candidatePool, excludedMangaIds, true);
+      return NextResponse.json(addMatchingV2Fields(parsed, { answers, diagnosisType, freeText }, candidatePool, excludedMangaIds));
     } catch (groundedErr) {
       console.error("Grounded Gemini recommendation failed. Returning fallback recommendations:", groundedErr);
-      const fallback = buildFallbackResponse(answers, questions, freeText, requestLanguage, candidatePool);
-      return NextResponse.json(addMatchingV2Fields(fallback, { answers, diagnosisType, freeText }, candidatePool));
+      const fallback = buildFallbackResponse(answers, questions, freeText, requestLanguage, candidatePool, excludedMangaIds);
+      return NextResponse.json(addMatchingV2Fields(fallback, { answers, diagnosisType, freeText }, candidatePool, excludedMangaIds));
     }
   } catch (err) {
     console.error("Recommend route error:", err);
