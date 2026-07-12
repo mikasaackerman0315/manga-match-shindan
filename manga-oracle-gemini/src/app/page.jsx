@@ -6,8 +6,10 @@ import HomePageV2, { MangaMatchHeader } from "./HomePageV2";
 import MangaCover from "./MangaCover";
 import StoreLinks from "./StoreLinks";
 import WatchLaterButton from "@/components/WatchLaterButton";
+import RecommendationFeedback from "@/components/RecommendationFeedback";
 import { filterVisibleRecommendations, getMatchPresentation } from "@/domain/matching/presentation";
 import { getDiagnosisType, trackEvent } from "./analytics";
+import { saveDiagnosisSnapshot } from "@/lib/diagnosisStorage";
 
 const USE_NEW_HOME = true;
 const modeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -559,6 +561,7 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
         </div>
         <div className="mt-4">
           <StoreLinks title={title} compact pageType="diagnosis_result" />
+          <RecommendationFeedback mangaId={rec.id} title={title} />
           <WatchLaterButton item={rec} sourceContext="診断結果" compact className="mt-2 w-full justify-center" />
         </div>
       </div>
@@ -1647,6 +1650,12 @@ export default function App() {
       if (resultCount === 0) throw new Error("empty_result");
 
       setResults(sanitizedData);
+      saveDiagnosisSnapshot({
+        diagnosisType: mode === "simple" ? "simple" : "detailed",
+        answers,
+        freeText,
+        result: sanitizedData,
+      });
       trackEvent("diagnosis_complete", {
         diagnosis_type: diagnosisType,
         result_count: resultCount,
