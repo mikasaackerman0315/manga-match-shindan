@@ -148,3 +148,43 @@ const GEMINI_MODEL = "gemini-3.1-pro-preview"; // ここを変更
 **モデル**: Gemini 3.1 Pro (`gemini-3.1-pro-preview`)
 **フレームワーク**: Next.js 14 (App Router)
 **スタイリング**: Tailwind CSS
+# Matching V2 and manga metadata operations
+
+The deterministic matching rollout is guarded by independent, safe-off flags:
+
+```text
+MATCHING_V2_ENABLED=false
+MATCHING_V2_EXPANDED_PROFILES_ENABLED=false
+MATCHING_V2_RANKING_ENABLED=false
+MATCHING_V2_CALIBRATED_BLOCK_ENABLED=false
+```
+
+Enable them in that order. The first flag enriches the reviewed 12-title pilot. The second makes the 50-title candidate set available, while generated candidates remain `needs_review` and never claim human review. Ranking only reorders V2-scored positions; recommendations without V2 data keep their original positions. The calibrated block policy reads feature-level confidence and is separate so that threshold changes can be rolled back without disabling scores.
+
+Diagnosis results are stored in the browser for 30 days under a versioned key. Invalid, expired, or unavailable local storage never prevents a diagnosis. Recommendation feedback is also local-only and does not mutate global manga features.
+
+## Manga metadata dry-run
+
+The static JavaScript manga database remains the source of truth. Metadata providers create review candidates instead of editing it directly:
+
+```powershell
+npx.cmd tsx scripts\refreshMangaMetadata.ts --limit=20
+```
+
+This is a dry-run by default. `--apply` additionally requires `MANGA_METADATA_PERSISTENCE_ENABLED=true` and a configured PostgREST-compatible PostgreSQL endpoint. Apply [db/migrations/001_manga_metadata.sql](db/migrations/001_manga_metadata.sql) before enabling persistence. Rakuten, Google Books, and openBD failures are recorded per title and do not stop the batch.
+
+Cron and the admin endpoint are independently disabled by default. To use them, configure the database REST endpoint and tokens, then explicitly enable `MANGA_METADATA_CRON_ENABLED` or `MANGA_METADATA_ADMIN_ENABLED`. The admin page is `/admin/manga-data`; disabled or unauthenticated access is rejected. Do not expose service or admin tokens to client-side environment variables.
+
+## Verification and rollback
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run test:match
+npm.cmd run build
+npx.cmd tsx scripts\evaluateMatchPilot.ts
+npx.cmd tsx scripts\evaluateMatchExpanded.ts
+npx.cmd tsx scripts\refreshMangaMetadata.ts --limit=1
+```
+
+Rollback is flag-first: turn off ranking, expanded profiles, calibrated blocks, and finally V2. Metadata persistence, Cron, and admin can be disabled independently. No rollback requires rewriting the static manga database.
