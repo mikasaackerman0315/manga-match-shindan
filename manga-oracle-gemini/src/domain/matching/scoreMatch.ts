@@ -160,6 +160,9 @@ function buildReason(matched: MatchTrait[], cautions: CautionTrait[], excludedRe
 export function calculateMatch(
   user: UserPreferenceProfile,
   manga: MangaFeatureProfile,
+  options: {
+    blockFeatureEligible?: (feature: MangaFeatureKey, evidence: MangaFeatureEvidence) => boolean;
+  } = {},
 ): MatchResult {
   const categories = new Map<MatchCategory, CategoryAccumulator>();
   const matchedTraits: MatchTrait[] = [];
@@ -239,6 +242,7 @@ export function calculateMatch(
       avoidance.mode === "block"
       && actual >= threshold
       && evidenceConfidence >= blockPolicy.minimumConfidence
+      && (options.blockFeatureEligible?.(key, evidence) ?? true)
     ) {
       excludedReasons.push(`${FEATURE_LABELS_JA[key]}を避ける設定に該当`);
     }

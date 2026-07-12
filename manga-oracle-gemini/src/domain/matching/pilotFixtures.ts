@@ -36,6 +36,7 @@ function pilotProfile(
     humanReviewed: false,
     featureVersion: "pilot-manual-1",
     lastVerifiedAt: null,
+    eligibility: "pilot",
   };
 }
 

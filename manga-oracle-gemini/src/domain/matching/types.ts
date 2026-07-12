@@ -46,6 +46,7 @@ export type MangaFeatureKey = (typeof MANGA_FEATURE_KEYS)[number];
 export type FeatureVector = Partial<Record<MangaFeatureKey, number | null>>;
 
 export type FeatureStatus = "pending" | "active" | "needs_review" | "rejected";
+export type ProfileEligibility = "production" | "pilot" | "review_only";
 
 export type FeatureReviewStatus =
   | "approved"
@@ -80,6 +81,7 @@ export type MangaFeatureProfile = {
   humanReviewed: boolean;
   featureVersion: string;
   lastVerifiedAt: string | null;
+  eligibility?: ProfileEligibility;
 };
 
 export type UserFeaturePreference = {

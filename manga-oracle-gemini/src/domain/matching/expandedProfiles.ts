@@ -14,6 +14,7 @@ import type {
 type CuratedManga = {
   id: string;
   title_ja: string;
+  title_en?: string;
   volumes: number;
   status: string;
   anime: boolean;
@@ -150,6 +151,7 @@ export function buildCuratedCandidateProfile(manga: CuratedManga): MangaFeatureP
     humanReviewed: false,
     featureVersion: "curated-db-candidate-1",
     lastVerifiedAt: null,
+    eligibility: "review_only",
   };
 }
 
@@ -170,4 +172,8 @@ export function isExpandedMatchingProfilesEnabled(
   value = process.env.MATCHING_V2_EXPANDED_PROFILES_ENABLED,
 ): boolean {
   return `${value || ""}`.trim().toLowerCase() === "true";
+}
+
+export function getCuratedMangaForProfile(mangaId: string): CuratedManga | undefined {
+  return CURATED_BY_ID.get(mangaId);
 }

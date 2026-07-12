@@ -5,6 +5,11 @@ import {
 } from "./expandedProfiles";
 import { PILOT_MANGA_FEATURES } from "./pilotFixtures";
 import { calculateMatch } from "./scoreMatch";
+import {
+  isPilotProfilesEnabled,
+  isFeatureEligibleForBlock,
+  isProfileEligibleForUsage,
+} from "./profileEligibility";
 import type {
   AvoidancePreference,
   DiagnosisAnswers,
@@ -60,6 +65,8 @@ type AttachMatchingOptions = {
   calculateMatchFn?: typeof calculateMatch;
   expandedProfilesEnabled?: boolean;
   rankingEnabled?: boolean;
+  pilotProfilesEnabled?: boolean;
+  profilesById?: Map<string, import("./types").MangaFeatureProfile>;
 };
 
 export function isBlockedRecommendation(recommendation: Recommendation): boolean {
@@ -187,15 +194,26 @@ export function attachMatchingV2(
   const calculate = options.calculateMatchFn || calculateMatch;
   const expandedProfilesEnabled = options.expandedProfilesEnabled
     ?? isExpandedMatchingProfilesEnabled();
-  const featureMap = expandedProfilesEnabled ? MATCHING_V2_FEATURES_BY_ID : PILOT_FEATURES_BY_ID;
+  const featureMap = options.profilesById
+    ?? (expandedProfilesEnabled ? MATCHING_V2_FEATURES_BY_ID : PILOT_FEATURES_BY_ID);
+  const pilotProfilesEnabled = options.pilotProfilesEnabled ?? isPilotProfilesEnabled();
   const rankingScores = new Map<string, number>();
   const enriched = recommendations.map((recommendation, index) => {
     const mangaId = `${recommendation.id || ""}`;
     const mangaFeatures = featureMap.get(mangaId);
     if (!mangaFeatures) return { ...recommendation, ...EMPTY_MATCH_FIELDS };
+    if (!isProfileEligibleForUsage(mangaFeatures, "score", pilotProfilesEnabled)) {
+      return { ...recommendation, ...EMPTY_MATCH_FIELDS };
+    }
 
     try {
-      const result = calculate(userProfile, mangaFeatures);
+      const result = calculate(userProfile, mangaFeatures, {
+        blockFeatureEligible: (feature) => isFeatureEligibleForBlock(
+          mangaFeatures,
+          feature,
+          pilotProfilesEnabled,
+        ),
+      });
       const legacyScore = Number.isFinite(options.legacyScores?.[mangaId])
         ? Number(options.legacyScores?.[mangaId])
         : null;
@@ -208,7 +226,11 @@ export function attachMatchingV2(
           ? null
           : Number((result.displayScore - legacyScore).toFixed(2)),
       });
-      if (!result.excluded && result.displayScore !== null) {
+      if (
+        !result.excluded
+        && result.displayScore !== null
+        && isProfileEligibleForUsage(mangaFeatures, "ranking", pilotProfilesEnabled)
+      ) {
         const legacyRank = Number(recommendation.rank) || index + 1;
         const legacyComponent = Math.max(0, 100 - (legacyRank - 1) * 4);
         rankingScores.set(

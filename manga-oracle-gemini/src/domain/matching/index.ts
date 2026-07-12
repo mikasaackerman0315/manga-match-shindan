@@ -7,3 +7,4 @@ export * from "./recommendationAdapter";
 export * from "./presentation";
 export * from "./featureReviewMetadata";
 export * from "./expandedProfiles";
+export * from "./profileEligibility";
