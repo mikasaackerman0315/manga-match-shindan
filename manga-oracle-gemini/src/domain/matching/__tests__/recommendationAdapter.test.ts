@@ -8,6 +8,7 @@ import {
   filterBlockedRecommendations,
   isBlockedRecommendation,
   isMatchingV2Enabled,
+  isMatchingV2RankingEnabled,
   MATCHING_V2_RESPONSE_VERSION,
 } from "../recommendationAdapter";
 import type { MatchResult } from "../types";
@@ -49,6 +50,30 @@ test("the feature flag is safe-off unless explicitly true", () => {
   assert.equal(isMatchingV2Enabled(undefined), false);
   assert.equal(isMatchingV2Enabled("false"), false);
   assert.equal(isMatchingV2Enabled("TRUE"), true);
+  assert.equal(isMatchingV2RankingEnabled(undefined), false);
+  assert.equal(isMatchingV2RankingEnabled("false"), false);
+  assert.equal(isMatchingV2RankingEnabled("TRUE"), true);
+});
+
+test("ranking flag reorders only scored slots and preserves unscored candidates", () => {
+  const payload = {
+    recommendations: [
+      { id: "one_piece", rank: 1 },
+      { id: "outside-v2", rank: 2 },
+      { id: "jjk", rank: 3 },
+    ],
+  };
+  const result = attachMatchingV2(payload, {
+    enabled: true,
+    rankingEnabled: true,
+    answers: diagnosisAnswers,
+    diagnosisType: "detailed",
+    calculateMatchFn: (_user, manga) => matchResult(manga.mangaId, {
+      displayScore: manga.mangaId === "jjk" ? 95 : 40,
+      confidenceScore: 0.8,
+    }),
+  });
+  assert.deepEqual(result.recommendations?.map((item) => item.id), ["jjk", "outside-v2", "one_piece"]);
 });
 
 test("disabled V2 preserves recommendations and returns null V2 fields", () => {

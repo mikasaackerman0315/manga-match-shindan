@@ -1,4 +1,8 @@
 import { buildUserPreferenceFromAnswers } from "./buildUserPreference";
+import {
+  isExpandedMatchingProfilesEnabled,
+  MATCHING_V2_FEATURES_BY_ID,
+} from "./expandedProfiles";
 import { PILOT_MANGA_FEATURES } from "./pilotFixtures";
 import { calculateMatch } from "./scoreMatch";
 import type {
@@ -9,7 +13,7 @@ import type {
   SafetyFeatureKey,
 } from "./types";
 
-export const MATCHING_V2_RESPONSE_VERSION = "v2-pilot";
+export const MATCHING_V2_RESPONSE_VERSION = "v2-calibrated-1";
 
 type Recommendation = Record<string, unknown> & {
   id?: string;
@@ -30,6 +34,7 @@ type Recommendation = Record<string, unknown> & {
     penalty: number;
   }>;
   excludedReasons?: string[];
+  matchCoverage?: MatchResult["coverage"] | null;
   matchVersion?: string | null;
 };
 
@@ -53,6 +58,8 @@ type AttachMatchingOptions = {
   legacyScores?: Record<string, number>;
   logComparisons?: boolean;
   calculateMatchFn?: typeof calculateMatch;
+  expandedProfilesEnabled?: boolean;
+  rankingEnabled?: boolean;
 };
 
 export function isBlockedRecommendation(recommendation: Recommendation): boolean {
@@ -71,13 +78,14 @@ const PILOT_FEATURES_BY_ID = new Map(
 
 const EMPTY_MATCH_FIELDS: Pick<
   Recommendation,
-  "matchScore" | "matchConfidence" | "matchedTraits" | "cautionTraits" | "excludedReasons" | "matchVersion"
+  "matchScore" | "matchConfidence" | "matchedTraits" | "cautionTraits" | "excludedReasons" | "matchCoverage" | "matchVersion"
 > = {
   matchScore: null,
   matchConfidence: null,
   matchedTraits: [],
   cautionTraits: [],
   excludedReasons: [],
+  matchCoverage: null,
   matchVersion: null,
 };
 
@@ -104,6 +112,12 @@ export function buildFreeTextAvoidances(
 }
 
 export function isMatchingV2Enabled(value = process.env.MATCHING_V2_ENABLED): boolean {
+  return `${value || ""}`.trim().toLowerCase() === "true";
+}
+
+export function isMatchingV2RankingEnabled(
+  value = process.env.MATCHING_V2_RANKING_ENABLED,
+): boolean {
   return `${value || ""}`.trim().toLowerCase() === "true";
 }
 
@@ -171,9 +185,13 @@ export function attachMatchingV2(
 
   const comparisons: MatchComparison[] = [];
   const calculate = options.calculateMatchFn || calculateMatch;
+  const expandedProfilesEnabled = options.expandedProfilesEnabled
+    ?? isExpandedMatchingProfilesEnabled();
+  const featureMap = expandedProfilesEnabled ? MATCHING_V2_FEATURES_BY_ID : PILOT_FEATURES_BY_ID;
+  const rankingScores = new Map<string, number>();
   const enriched = recommendations.map((recommendation, index) => {
     const mangaId = `${recommendation.id || ""}`;
-    const mangaFeatures = PILOT_FEATURES_BY_ID.get(mangaId);
+    const mangaFeatures = featureMap.get(mangaId);
     if (!mangaFeatures) return { ...recommendation, ...EMPTY_MATCH_FIELDS };
 
     try {
@@ -190,6 +208,14 @@ export function attachMatchingV2(
           ? null
           : Number((result.displayScore - legacyScore).toFixed(2)),
       });
+      if (!result.excluded && result.displayScore !== null) {
+        const legacyRank = Number(recommendation.rank) || index + 1;
+        const legacyComponent = Math.max(0, 100 - (legacyRank - 1) * 4);
+        rankingScores.set(
+          mangaId,
+          Number((result.displayScore * 0.7 + result.confidenceScore * 100 * 0.1 + legacyComponent * 0.2).toFixed(4)),
+        );
+      }
       return { ...recommendation, ...serializeMatch(result) };
     } catch (error) {
       console.error(`Matching V2 failed for ${mangaId}:`, error);
@@ -209,7 +235,25 @@ export function attachMatchingV2(
     });
   }
 
-  return { ...payload, recommendations: enriched };
+  const rankingEnabled = options.rankingEnabled ?? isMatchingV2RankingEnabled();
+  if (!rankingEnabled || rankingScores.size < 2) {
+    return { ...payload, recommendations: enriched };
+  }
+
+  const scoredSlots = enriched
+    .map((recommendation, index) => ({ recommendation, index }))
+    .filter(({ recommendation }) => rankingScores.has(`${recommendation.id || ""}`));
+  const sortedScored = [...scoredSlots]
+    .map(({ recommendation }) => recommendation)
+    .sort((a, b) => (
+      (rankingScores.get(`${b.id || ""}`) || 0) - (rankingScores.get(`${a.id || ""}`) || 0)
+      || `${a.id || ""}`.localeCompare(`${b.id || ""}`)
+    ));
+  const reordered = [...enriched];
+  scoredSlots.forEach(({ index }, scoredIndex) => {
+    reordered[index] = sortedScored[scoredIndex];
+  });
+  return { ...payload, recommendations: reordered };
 }
 
 export function attachMatchingV2AndFilter(
@@ -226,4 +270,8 @@ export function attachMatchingV2AndFilter(
 
 export function hasPilotFeatures(mangaId: string): boolean {
   return PILOT_FEATURES_BY_ID.has(mangaId);
+}
+
+export function hasMatchingV2Features(mangaId: string): boolean {
+  return MATCHING_V2_FEATURES_BY_ID.has(mangaId);
 }
