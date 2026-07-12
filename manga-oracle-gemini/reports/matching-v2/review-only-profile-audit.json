@@ -1,0 +1,1679 @@
+{
+  "generatedAt": "2026-07-12T19:17:19.514Z",
+  "summary": {
+    "total": 50,
+    "production": 0,
+    "pilot": 12,
+    "reviewOnly": 38,
+    "classifications": {
+      "NEEDS_EVIDENCE": 33,
+      "INVALID_CANDIDATE": 5
+    },
+    "sameOverallConfidence": true
+  },
+  "profiles": [
+    {
+      "mangaId": "one_piece",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ONE PIECE",
+      "originalTags": [
+        "fantasy",
+        "battle",
+        "self_discovery",
+        "burning",
+        "underdog_growth",
+        "long_arc",
+        "shonen_classic",
+        "world"
+      ],
+      "registeredFeatureCount": 26,
+      "explicitZeroCount": 1,
+      "unknownCount": 14,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "jjk",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_with_calibration_sidecar",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "呪術廻戦",
+      "originalTags": [
+        "modern",
+        "horror",
+        "battle",
+        "dark",
+        "ordinary_extraordinary",
+        "nation"
+      ],
+      "registeredFeatureCount": 29,
+      "explicitZeroCount": 0,
+      "unknownCount": 11,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78,
+        0.94,
+        0.84,
+        0.92,
+        0.82
+      ],
+      "blockCandidateFeatures": [
+        "gore",
+        "characterDeath",
+        "violence",
+        "disturbingContent",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 6,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "kaguya",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "かぐや様は告らせたい",
+      "originalTags": [
+        "modern",
+        "romance",
+        "light_comedy",
+        "emotional",
+        "group",
+        "episodic",
+        "refined",
+        "psychological",
+        "school"
+      ],
+      "registeredFeatureCount": 26,
+      "explicitZeroCount": 1,
+      "unknownCount": 14,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "yotsuba",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_with_calibration_sidecar",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "よつばと!",
+      "originalTags": [
+        "modern",
+        "healing",
+        "light_comedy",
+        "slice_of_life",
+        "ordinary_extraordinary",
+        "refined",
+        "family"
+      ],
+      "registeredFeatureCount": 29,
+      "explicitZeroCount": 7,
+      "unknownCount": 11,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.94,
+        0.98,
+        0.78,
+        0.88,
+        0.84,
+        0.9,
+        0.82,
+        0.8,
+        0.85
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 5,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "uzumaki",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_with_calibration_sidecar",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "うずまき",
+      "originalTags": [
+        "modern",
+        "horror",
+        "dark",
+        "chaos",
+        "unique",
+        "atmosphere",
+        "philosophical",
+        "city"
+      ],
+      "registeredFeatureCount": 28,
+      "explicitZeroCount": 0,
+      "unknownCount": 12,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78,
+        0.9,
+        0.92,
+        0.96
+      ],
+      "blockCandidateFeatures": [
+        "gore",
+        "characterDeath",
+        "violence",
+        "disturbingContent",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 4,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "monster",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "MONSTER",
+      "originalTags": [
+        "modern",
+        "mystery",
+        "dark",
+        "ordinary_extraordinary",
+        "detailed",
+        "philosophical",
+        "psychological",
+        "suspense",
+        "nation"
+      ],
+      "registeredFeatureCount": 27,
+      "explicitZeroCount": 0,
+      "unknownCount": 13,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [
+        "characterDeath",
+        "violence",
+        "disturbingContent",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_characterDeath_without_source_url",
+        "high_violence_without_source_url",
+        "high_disturbingContent_without_source_url",
+        "high_psychologicalStress_without_source_url"
+      ],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "blue_lock",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ブルーロック",
+      "originalTags": [
+        "modern",
+        "sports",
+        "battle",
+        "dark",
+        "burning",
+        "underdog_growth",
+        "nation"
+      ],
+      "registeredFeatureCount": 24,
+      "explicitZeroCount": 2,
+      "unknownCount": 16,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "frieren",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "葬送のフリーレン",
+      "originalTags": [
+        "fantasy",
+        "self_discovery",
+        "healing",
+        "emotional",
+        "philosophical",
+        "refined",
+        "intimate"
+      ],
+      "registeredFeatureCount": 27,
+      "explicitZeroCount": 1,
+      "unknownCount": 13,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "look_back",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ルックバック",
+      "originalTags": [
+        "human_drama",
+        "emotional",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 26,
+      "explicitZeroCount": 2,
+      "unknownCount": 14,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [
+        "characterDeath",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_characterDeath_without_source_url",
+        "high_psychologicalStress_without_source_url"
+      ],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "deathnote",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "DEATH NOTE",
+      "originalTags": [
+        "modern",
+        "supernatural",
+        "mystery",
+        "battle",
+        "dark",
+        "anti_hero",
+        "detailed",
+        "philosophical",
+        "psychological",
+        "world"
+      ],
+      "registeredFeatureCount": 27,
+      "explicitZeroCount": 0,
+      "unknownCount": 13,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [
+        "characterDeath",
+        "disturbingContent",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_characterDeath_without_source_url",
+        "high_disturbingContent_without_source_url",
+        "high_psychologicalStress_without_source_url"
+      ],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "haikyu",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_fixture",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ハイキュー!!",
+      "originalTags": [
+        "modern",
+        "sports",
+        "self_discovery",
+        "burning",
+        "emotional",
+        "underdog_growth",
+        "school"
+      ],
+      "registeredFeatureCount": 25,
+      "explicitZeroCount": 1,
+      "unknownCount": 15,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "berserk",
+      "reviewStatus": "pending",
+      "humanReviewed": false,
+      "sourceType": "pilot_with_calibration_sidecar",
+      "eligibility": "pilot",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ベルセルク",
+      "originalTags": [
+        "fantasy",
+        "historical",
+        "battle",
+        "dark",
+        "anti_hero",
+        "detailed",
+        "philosophical",
+        "world"
+      ],
+      "registeredFeatureCount": 33,
+      "explicitZeroCount": 1,
+      "unknownCount": 7,
+      "overallConfidence": 0.78,
+      "featureConfidences": [
+        0.78,
+        0.96,
+        0.92,
+        0.86,
+        0.9,
+        0.94
+      ],
+      "blockCandidateFeatures": [
+        "gore",
+        "sexualContent",
+        "characterDeath",
+        "violence",
+        "disturbingContent",
+        "psychologicalStress"
+      ],
+      "evidenceUrlCount": 6,
+      "contradictions": [],
+      "classification": "NOT_REVIEW_ONLY"
+    },
+    {
+      "mangaId": "kaiju_no_8",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "怪獣8号",
+      "originalTags": [
+        "modern",
+        "battle",
+        "ordinary_extraordinary",
+        "underdog_growth",
+        "burning"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "magic_makeup",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "メダリスト",
+      "originalTags": [
+        "modern",
+        "sports",
+        "self_discovery",
+        "underdog_growth",
+        "burning",
+        "emotional"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 1,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "juujika_no_rokunin",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "十字架のろくにん",
+      "originalTags": [
+        "mystery",
+        "horror",
+        "viral",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.45,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [
+        "disturbingContent"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_disturbingContent_without_source_url"
+      ],
+      "classification": "INVALID_CANDIDATE"
+    },
+    {
+      "mangaId": "ruri_dragon",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ルリドラゴン",
+      "originalTags": [
+        "school",
+        "supernatural",
+        "viral",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 2,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "the_fragrant_flower_blooms_with_dignity",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "薫る花は凛と咲く",
+      "originalTags": [
+        "romance",
+        "emotional",
+        "school"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 2,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "dandadan",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ダンダダン",
+      "originalTags": [
+        "modern",
+        "supernatural",
+        "battle",
+        "romance",
+        "chaos"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "sakamoto_days",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "SAKAMOTO DAYS",
+      "originalTags": [
+        "modern",
+        "battle",
+        "light_comedy",
+        "ordinary_extraordinary",
+        "family"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "wind_breaker",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "WIND BREAKER",
+      "originalTags": [
+        "modern",
+        "battle",
+        "burning",
+        "underdog_growth",
+        "school"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "shangri_la",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "シャングリラ・フロンティア",
+      "originalTags": [
+        "virtual",
+        "battle",
+        "specialty",
+        "underdog_growth"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 1,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "centuria",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ケントゥリア",
+      "originalTags": [
+        "dark",
+        "action",
+        "adventure",
+        "emotional"
+      ],
+      "registeredFeatureCount": 8,
+      "explicitZeroCount": 2,
+      "unknownCount": 32,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "ichi_the_witch",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "魔男のイチ",
+      "originalTags": [
+        "fantasy",
+        "entertainment",
+        "human_drama"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 2,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "kagurabachi",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "カグラバチ",
+      "originalTags": [
+        "dark",
+        "action",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 2,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "gachiakuta",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ガチアクタ",
+      "originalTags": [
+        "fantasy",
+        "action",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 2,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "the_summer_hikaru_died",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "光が死んだ夏",
+      "originalTags": [
+        "mystery",
+        "supernatural",
+        "horror"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 2,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.45,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [
+        "disturbingContent"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_disturbingContent_without_source_url"
+      ],
+      "classification": "INVALID_CANDIDATE"
+    },
+    {
+      "mangaId": "nana",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "NANA",
+      "originalTags": [
+        "modern",
+        "romance",
+        "serious",
+        "emotional",
+        "group",
+        "shojo_kirakira",
+        "intimate"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 1,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "slamdunk",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "SLAM DUNK",
+      "originalTags": [
+        "modern",
+        "sports",
+        "self_discovery",
+        "light_comedy",
+        "burning",
+        "underdog_growth",
+        "detailed",
+        "school"
+      ],
+      "registeredFeatureCount": 8,
+      "explicitZeroCount": 0,
+      "unknownCount": 32,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "dungeon_meshi",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ダンジョン飯",
+      "originalTags": [
+        "fantasy",
+        "specialty",
+        "light_comedy",
+        "healing",
+        "group",
+        "unique"
+      ],
+      "registeredFeatureCount": 8,
+      "explicitZeroCount": 0,
+      "unknownCount": 32,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65,
+        0.5
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "promised_neverland",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "約束のネバーランド",
+      "originalTags": [
+        "fantasy",
+        "horror",
+        "mystery",
+        "survival",
+        "dark",
+        "group",
+        "refined",
+        "philosophical",
+        "suspense"
+      ],
+      "registeredFeatureCount": 12,
+      "explicitZeroCount": 0,
+      "unknownCount": 28,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.45,
+        0.6,
+        0.65,
+        0.5
+      ],
+      "blockCandidateFeatures": [
+        "disturbingContent"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_disturbingContent_without_source_url"
+      ],
+      "classification": "INVALID_CANDIDATE"
+    },
+    {
+      "mangaId": "chihayafuru",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ちはやふる",
+      "originalTags": [
+        "modern",
+        "sports",
+        "specialty",
+        "romance",
+        "emotional",
+        "female",
+        "school"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 0,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "you_and_i_are_polar_opposites",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "正反対な君と僕",
+      "originalTags": [
+        "romance",
+        "light_comedy",
+        "school"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 1,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65,
+        0.5
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "aoashi",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "アオアシ",
+      "originalTags": [
+        "sports",
+        "award",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 4,
+      "explicitZeroCount": 1,
+      "unknownCount": 36,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "drama_queen",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ドラマクイン",
+      "originalTags": [
+        "viral",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 4,
+      "explicitZeroCount": 2,
+      "unknownCount": 36,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "kaisha_to_shiseikatsu_on_to_off",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "会社と私生活－オンとオフ－",
+      "originalTags": [
+        "romance",
+        "workplace",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 2,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "smoking_behind_the_supermarket_with_you",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "スーパーの裏でヤニ吸うふたり",
+      "originalTags": [
+        "romance",
+        "adult",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 4,
+      "explicitZeroCount": 2,
+      "unknownCount": 36,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "dogsred",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ドッグスレッド",
+      "originalTags": [
+        "light_comedy",
+        "sports",
+        "viral",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 2,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "witch_watch",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ウィッチウォッチ",
+      "originalTags": [
+        "light_comedy",
+        "supernatural",
+        "viral",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 2,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "sentai_daishikkaku",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "戦隊大失格",
+      "originalTags": [
+        "fantasy",
+        "battle",
+        "viral",
+        "long_arc",
+        "mixed",
+        "entertainment"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 2,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "space_brothers",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "宇宙兄弟",
+      "originalTags": [
+        "sci_fi",
+        "emotional",
+        "award",
+        "adult",
+        "workplace"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 2,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "spy_family",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "SPY×FAMILY",
+      "originalTags": [
+        "modern",
+        "specialty",
+        "romance",
+        "light_comedy",
+        "healing",
+        "group",
+        "refined",
+        "family"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 1,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "vinland",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "ヴィンランド・サガ",
+      "originalTags": [
+        "historical",
+        "battle",
+        "self_discovery",
+        "underdog_growth",
+        "detailed",
+        "philosophical",
+        "world"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 1,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "kingdom",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "キングダム",
+      "originalTags": [
+        "historical",
+        "battle",
+        "self_discovery",
+        "burning",
+        "underdog_growth",
+        "detailed",
+        "world"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 1,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "bleach",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "BLEACH",
+      "originalTags": [
+        "modern",
+        "supernatural",
+        "battle",
+        "burning",
+        "ordinary_extraordinary",
+        "shonen_classic",
+        "world"
+      ],
+      "registeredFeatureCount": 7,
+      "explicitZeroCount": 0,
+      "unknownCount": 33,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "shingeki_kyojin",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "Dr.STONE",
+      "originalTags": [
+        "sci_fi",
+        "post_apocalypse",
+        "educational",
+        "self_discovery",
+        "burning",
+        "group",
+        "world"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 0,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "profile_id_title_mismatch"
+      ],
+      "classification": "INVALID_CANDIDATE"
+    },
+    {
+      "mangaId": "naruto",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "NARUTO -ナルト-",
+      "originalTags": [
+        "fantasy",
+        "battle",
+        "self_discovery",
+        "underdog_growth",
+        "shonen_classic",
+        "world"
+      ],
+      "registeredFeatureCount": 5,
+      "explicitZeroCount": 0,
+      "unknownCount": 35,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "fruits_basket",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "フルーツバスケット",
+      "originalTags": [
+        "modern",
+        "supernatural",
+        "romance",
+        "self_discovery",
+        "healing",
+        "emotional",
+        "female",
+        "shojo_kirakira",
+        "family"
+      ],
+      "registeredFeatureCount": 9,
+      "explicitZeroCount": 0,
+      "unknownCount": 31,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "demon_slayer",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "鬼滅の刃",
+      "originalTags": [
+        "historical",
+        "horror",
+        "battle",
+        "emotional",
+        "underdog_growth",
+        "shonen_classic",
+        "nation"
+      ],
+      "registeredFeatureCount": 9,
+      "explicitZeroCount": 0,
+      "unknownCount": 31,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.45,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [
+        "disturbingContent"
+      ],
+      "evidenceUrlCount": 0,
+      "contradictions": [
+        "high_disturbingContent_without_source_url"
+      ],
+      "classification": "INVALID_CANDIDATE"
+    },
+    {
+      "mangaId": "fma",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "鋼の錬金術師",
+      "originalTags": [
+        "fantasy",
+        "historical",
+        "battle",
+        "self_discovery",
+        "group",
+        "philosophical",
+        "nation"
+      ],
+      "registeredFeatureCount": 8,
+      "explicitZeroCount": 0,
+      "unknownCount": 32,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    },
+    {
+      "mangaId": "mha",
+      "reviewStatus": "needs_review",
+      "humanReviewed": false,
+      "sourceType": "curated_db_tags",
+      "eligibility": "review_only",
+      "productionScoreEligible": false,
+      "productionRankingEligible": false,
+      "blockEligible": false,
+      "title": "僕のヒーローアカデミア",
+      "originalTags": [
+        "modern",
+        "battle",
+        "self_discovery",
+        "burning",
+        "underdog_growth",
+        "shonen_classic",
+        "nation"
+      ],
+      "registeredFeatureCount": 6,
+      "explicitZeroCount": 0,
+      "unknownCount": 34,
+      "overallConfidence": 0.55,
+      "featureConfidences": [
+        0.55,
+        0.6,
+        0.65
+      ],
+      "blockCandidateFeatures": [],
+      "evidenceUrlCount": 0,
+      "contradictions": [],
+      "classification": "NEEDS_EVIDENCE"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-07-13T04:20:00+09:00",
+  "verdict": "CONDITIONAL_PASS",
+  "branch": "feature/matching-v2-full-rollout",
+  "matchingEligibility": {
+    "totalProfiles": 50,
+    "production": 0,
+    "pilot": 12,
+    "reviewOnly": 38,
+    "productionScoreEligibleWithDefaults": 0,
+    "pilotScoreEligibleWhenExplicitlyEnabled": 12,
+    "reviewOnlyScoreEligible": 0,
+    "reviewOnlyRankingEligible": 0,
+    "reviewOnlyBlockEligible": 0,
+    "approvedPilotFeatureMetadataCount": 27
+  },
+  "reviewOnlyAudit": {
+    "needsEvidence": 33,
+    "invalidCandidate": 5,
+    "invalidIds": [
+      "juujika_no_rokunin",
+      "the_summer_hikaru_died",
+      "promised_neverland",
+      "shingeki_kyojin",
+      "demon_slayer"
+    ],
+    "allShareSameOverallConfidence": true
+  },
+  "evaluation": {
+    "pilot": {
+      "profiles": 12,
+      "users": 10,
+      "combinations": 120,
+      "evaluated": 111,
+      "null": 9,
+      "excluded": 9,
+      "minimum": 10,
+      "maximum": 91,
+      "average": 66.71,
+      "median": 75,
+      "above80": 33,
+      "above90": 4
+    },
+    "reviewOnlyResearch": {
+      "profiles": 38,
+      "users": 10,
+      "combinations": 380,
+      "evaluated": 28,
+      "null": 352,
+      "excluded": 0,
+      "productionMeaning": "research_only"
+    }
+  },
+  "externalProviders": {
+    "rakuten": "KEY_MISSING",
+    "googleBooks": "HTTP_429_FOR_ALL_3_TARGETS",
+    "openbd": "NOT_REACHED_NO_ISBN_FROM_PRIMARY_SEARCH",
+    "gemini": "KEY_MISSING_REAL_CALL_NOT_VERIFIED",
+    "fixtureTests": "PASS"
+  },
+  "database": {
+    "realConnection": "NOT_VERIFIED_ENV_MISSING",
+    "postgrestCrudFixtureTests": "PASS",
+    "migration": "PRESENT",
+    "downMigration": "PRESENT",
+    "productionDatabaseChanged": false
+  },
+  "adminAndCron": {
+    "safeOff404": "PASS",
+    "wrongToken401": "PASS",
+    "missingStore503": "PASS",
+    "crossOriginMutation403": "PASS",
+    "cronDryRun": "PASS_ONE_ITEM",
+    "cronDynamicRoute": "PASS",
+    "cronRunLogging": "CODED_NOT_REAL_DB_VERIFIED",
+    "globalDistributedLock": "NOT_IMPLEMENTED",
+    "resume": "NOT_IMPLEMENTED",
+    "globalTimeout": "NOT_IMPLEMENTED"
+  },
+  "browser": {
+    "simpleDiagnosisSixQuestions": "PASS",
+    "geminiFallback": "PASS_WITH_INTENTIONALLY_INVALID_LOCAL_KEY",
+    "resultDisplay": "PASS_15_ITEMS",
+    "reviewOnlyFakeScorePrevention": "PASS",
+    "detailFakeScorePrevention": "PASS",
+    "resultRestorationAfterReload": "FAIL_RETURNS_HOME",
+    "feedbackPersistence": "UNIT_TEST_PASS_MANUAL_NOT_COMPLETED",
+    "hidePreventsRecommendation": "NOT_CONNECTED"
+  },
+  "checks": {
+    "typecheck": "PASS",
+    "lint": "PASS_WITH_6_PREEXISTING_WARNINGS",
+    "unitTests": "PASS_71",
+    "build": "PASS",
+    "databaseAudit": "PASS_COMMAND_WITH_570_DATA_WARNINGS",
+    "pilotEvaluation": "PASS",
+    "reviewOnlyAudit": "PASS",
+    "hardeningEvaluation": "PASS"
+  },
+  "releaseConditions": [
+    "Keep MATCHING_V2_PILOT_PROFILES_ENABLED=false unless intentionally running the 12-profile pilot.",
+    "Do not promote any of the 38 review_only profiles without evidence and human approval.",
+    "Verify Rakuten, Gemini, and PostgreSQL with non-production test credentials before release.",
+    "Resolve or accept the diagnosis result reload and feedback-hide limitations explicitly."
+  ]
+}

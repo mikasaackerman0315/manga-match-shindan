@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-07-12T17:51:13.052Z",
+  "mode": "dry-run",
+  "wroteDatabase": false,
+  "environment": {
+    "rakuten": {
+      "configured": false,
+      "secretValueIncluded": false
+    },
+    "googleBooks": {
+      "apiKeyConfigured": false,
+      "publicApiCanRunWithoutKey": true,
+      "secretValueIncluded": false
+    },
+    "openbd": {
+      "configured": true,
+      "requiresKey": false
+    },
+    "gemini": {
+      "configured": false,
+      "tested": false,
+      "reason": "key_missing"
+    }
+  },
+  "works": [
+    {
+      "mangaId": "one_piece",
+      "title": "ONE PIECE",
+      "author": "尾田栄一郎",
+      "current": {
+        "volumes": 108,
+        "status": "ongoing",
+        "year": 1997
+      },
+      "providerResults": [
+        {
+          "provider": "rakuten_books",
+          "status": "key_missing",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "RAKUTEN_APP_ID is not configured"
+        },
+        {
+          "provider": "google_books",
+          "status": "api_error",
+          "httpStatus": 429,
+          "error": "metadata_provider_429",
+          "durationMs": 1007,
+          "candidates": []
+        },
+        {
+          "provider": "openbd",
+          "status": "no_result",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "isbn13_not_available"
+        }
+      ],
+      "decisions": [],
+      "autoUpdateAllowed": false
+    },
+    {
+      "mangaId": "jjk",
+      "title": "呪術廻戦",
+      "author": "芥見下々",
+      "current": {
+        "volumes": 27,
+        "status": "completed",
+        "year": 2018
+      },
+      "providerResults": [
+        {
+          "provider": "rakuten_books",
+          "status": "key_missing",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "RAKUTEN_APP_ID is not configured"
+        },
+        {
+          "provider": "google_books",
+          "status": "api_error",
+          "httpStatus": 429,
+          "error": "metadata_provider_429",
+          "durationMs": 258,
+          "candidates": []
+        },
+        {
+          "provider": "openbd",
+          "status": "no_result",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "isbn13_not_available"
+        }
+      ],
+      "decisions": [],
+      "autoUpdateAllowed": false
+    },
+    {
+      "mangaId": "blue_lock",
+      "title": "ブルーロック",
+      "author": "金城宗幸/ノ村優介",
+      "current": {
+        "volumes": 30,
+        "status": "ongoing",
+        "year": 2018
+      },
+      "providerResults": [
+        {
+          "provider": "rakuten_books",
+          "status": "key_missing",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "RAKUTEN_APP_ID is not configured"
+        },
+        {
+          "provider": "google_books",
+          "status": "api_error",
+          "httpStatus": 429,
+          "error": "metadata_provider_429",
+          "durationMs": 197,
+          "candidates": []
+        },
+        {
+          "provider": "openbd",
+          "status": "no_result",
+          "httpStatus": null,
+          "durationMs": 0,
+          "candidates": [],
+          "error": "isbn13_not_available"
+        }
+      ],
+      "decisions": [],
+      "autoUpdateAllowed": false
+    }
+  ]
+}
