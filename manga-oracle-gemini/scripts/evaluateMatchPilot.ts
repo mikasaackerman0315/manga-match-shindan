@@ -1,4 +1,5 @@
 import { PILOT_MANGA_FEATURES, PILOT_USERS } from "../src/domain/matching/pilotFixtures";
+import { attachMatchingV2AndFilter } from "../src/domain/matching/recommendationAdapter";
 import { calculateMatch, rankMatches } from "../src/domain/matching/scoreMatch";
 
 const users = PILOT_USERS.map((user) => {
@@ -22,9 +23,13 @@ const users = PILOT_USERS.map((user) => {
   };
 });
 
-const allResults = PILOT_USERS.flatMap((user) => (
-  PILOT_MANGA_FEATURES.map((manga) => calculateMatch(user.profile, manga))
+const evaluationRecords = PILOT_USERS.flatMap((user) => (
+  PILOT_MANGA_FEATURES.map((manga) => ({
+    user,
+    result: calculateMatch(user.profile, manga),
+  }))
 ));
+const allResults = evaluationRecords.map(({ result }) => result);
 const visibleScores = allResults
   .filter((result) => result.displayScore !== null && !result.excluded)
   .map((result) => result.displayScore as number);
@@ -36,6 +41,32 @@ const median = sortedScores.length % 2 === 0
 const determinismSample = calculateMatch(PILOT_USERS[0].profile, PILOT_MANGA_FEATURES[0]);
 const determinismCheck = JSON.stringify(determinismSample)
   === JSON.stringify(calculateMatch(PILOT_USERS[0].profile, PILOT_MANGA_FEATURES[0]));
+const apiVisibleResults = allResults.filter((result) => result.excludedReasons.length === 0);
+const dislikeRetained = evaluationRecords.filter(({ user, result }) => {
+  if (result.excluded) return false;
+  const dislikeKeys = new Set(
+    Object.entries(user.profile.avoidances)
+      .filter(([, avoidance]) => avoidance?.mode === "dislike")
+      .map(([key]) => key),
+  );
+  return result.cautionTraits.some((trait) => dislikeKeys.has(trait.key));
+}).length;
+const outsideControlRetained = PILOT_USERS.filter(() => {
+  const payload = attachMatchingV2AndFilter({
+    recommendations: [{ id: "non_pilot_control" }],
+  }, {
+    enabled: true,
+    answers: {},
+    diagnosisType: "simple",
+  });
+  return payload.recommendations?.length === 1;
+}).length;
+const disabledControlPayload = {
+  recommendations: PILOT_MANGA_FEATURES.map((manga) => ({ id: manga.mangaId })),
+};
+const disabledControlResult = attachMatchingV2AndFilter(disabledControlPayload, { enabled: false });
+const disabledWronglyRemoved = disabledControlPayload.recommendations.length
+  - (disabledControlResult.recommendations?.length || 0);
 
 const report = {
   engineVersion: "match-v2-pilot-1",
@@ -54,6 +85,16 @@ const report = {
     nullScores: allResults.filter((result) => result.displayScore === null).length,
     excluded: allResults.filter((result) => result.excluded).length,
     lowConfidence: allResults.filter((result) => result.confidenceLabel === "low").length,
+  },
+  recommendationFlow: {
+    totalCombinations: allResults.length,
+    statisticalEvaluationCount: visibleScores.length,
+    blockJudgmentCount: allResults.filter((result) => result.excluded).length,
+    removedFromApiDisplayCount: allResults.length - apiVisibleResults.length,
+    finalPilotDisplayCount: apiVisibleResults.length,
+    dislikeRetainedCount: dislikeRetained,
+    v2OutsideRetainedControlCount: outsideControlRetained,
+    disabledFlagWronglyRemovedCount: disabledWronglyRemoved,
   },
   deterministic: determinismCheck,
   users,

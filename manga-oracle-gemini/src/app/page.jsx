@@ -6,7 +6,7 @@ import HomePageV2, { MangaMatchHeader } from "./HomePageV2";
 import MangaCover from "./MangaCover";
 import StoreLinks from "./StoreLinks";
 import WatchLaterButton from "@/components/WatchLaterButton";
-import { getMatchPresentation } from "@/domain/matching/presentation";
+import { filterVisibleRecommendations, getMatchPresentation } from "@/domain/matching/presentation";
 import { getDiagnosisType, trackEvent } from "./analytics";
 
 const USE_NEW_HOME = true;
@@ -477,6 +477,8 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
   const tags = (rec.tags || []).slice(0, 4);
   const match = getMatchPresentation(rec, language);
 
+  if (match.hidden) return null;
+
   return (
     <article className="grid gap-5 rounded-xl border border-black/10 bg-white/88 p-4 shadow-[0_18px_45px_rgba(10,10,10,0.055)] md:grid-cols-[180px_minmax(0,1fr)] md:p-5 2xl:grid-cols-[190px_minmax(0,1fr)_230px]">
       <div className="relative">
@@ -565,7 +567,7 @@ function ResultDashboardCard({ rec, index, language, t, featured = false }) {
 }
 
 function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, onShare }) {
-  const recommendations = results?.recommendations || [];
+  const recommendations = filterVisibleRecommendations(results?.recommendations || []);
   const insights = buildResultInsights(recommendations, language, results?.userProfile || "");
   const nowLabel = new Date().toLocaleString(language === "ja" ? "ja-JP" : "en-US", {
     year: "numeric",
@@ -1639,10 +1641,12 @@ export default function App() {
         ? await prefetchRef.current.promise
         : null;
       const data = prefetched || await requestRecommendation(body);
-      const resultCount = data.recommendations?.length || 0;
+      const visibleRecommendations = filterVisibleRecommendations(data.recommendations || []);
+      const sanitizedData = { ...data, recommendations: visibleRecommendations };
+      const resultCount = visibleRecommendations.length;
       if (resultCount === 0) throw new Error("empty_result");
 
-      setResults(data);
+      setResults(sanitizedData);
       trackEvent("diagnosis_complete", {
         diagnosis_type: diagnosisType,
         result_count: resultCount,

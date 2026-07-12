@@ -15,7 +15,7 @@ import { CORE_DB_EXTRA2 } from "@/data/coreDB_extra2";
 import { CORE_DB_EXTRA3 } from "@/data/coreDB_extra3";
 import { CORE_DB_EXTRA4 } from "@/data/coreDB_extra4";
 import { CORE_DB_EXTRA5 } from "@/data/coreDB_extra5";
-import { attachMatchingV2 } from "@/domain/matching/recommendationAdapter";
+import { attachMatchingV2AndFilter } from "@/domain/matching/recommendationAdapter";
 
 // 既存207作品 + 追加193作品 + 追加600作品 + 追加500作品 + 追加300作品 = 計1800作品
 const CORE_DB_RAW = [...CORE_DB_BASE, ...CORE_DB_EXTRA, ...CORE_DB_EXTRA2, ...CORE_DB_EXTRA3, ...CORE_DB_EXTRA4, ...CORE_DB_EXTRA5];
@@ -1431,7 +1431,7 @@ function addMatchingV2Fields(payload, { answers, diagnosisType, freeText }, cand
     (candidatePool || []).map(({ manga, score }) => [manga.id, Number(score)]),
   );
   try {
-    return attachMatchingV2(payload, {
+    return attachMatchingV2AndFilter(payload, {
       answers,
       diagnosisType,
       freeText,
@@ -1440,7 +1440,7 @@ function addMatchingV2Fields(payload, { answers, diagnosisType, freeText }, cand
     });
   } catch (error) {
     console.error("Matching V2 adapter failed. Returning recommendations without scores:", error);
-    return attachMatchingV2(payload, { enabled: false });
+    return attachMatchingV2AndFilter(payload, { enabled: false });
   }
 }
 

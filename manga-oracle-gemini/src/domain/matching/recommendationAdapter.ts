@@ -55,6 +55,16 @@ type AttachMatchingOptions = {
   calculateMatchFn?: typeof calculateMatch;
 };
 
+export function isBlockedRecommendation(recommendation: Recommendation): boolean {
+  return Array.isArray(recommendation.excludedReasons) && recommendation.excludedReasons.length > 0;
+}
+
+export function filterBlockedRecommendations<T extends Recommendation>(
+  recommendations: T[],
+): T[] {
+  return recommendations.filter((recommendation) => !isBlockedRecommendation(recommendation));
+}
+
 const PILOT_FEATURES_BY_ID = new Map(
   PILOT_MANGA_FEATURES.map((profile) => [profile.mangaId, profile]),
 );
@@ -199,6 +209,18 @@ export function attachMatchingV2(
   }
 
   return { ...payload, recommendations: enriched };
+}
+
+export function attachMatchingV2AndFilter(
+  payload: RecommendationPayload,
+  options: AttachMatchingOptions = {},
+): RecommendationPayload {
+  const attached = attachMatchingV2(payload, options);
+  const recommendations = Array.isArray(attached.recommendations) ? attached.recommendations : [];
+  return {
+    ...attached,
+    recommendations: filterBlockedRecommendations(recommendations),
+  };
 }
 
 export function hasPilotFeatures(mangaId: string): boolean {

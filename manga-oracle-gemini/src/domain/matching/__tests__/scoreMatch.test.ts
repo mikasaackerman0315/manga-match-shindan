@@ -75,6 +75,26 @@ test("the same input always returns the same match result", () => {
   assert.deepEqual(calculateMatch(user, manga), calculateMatch(user, manga));
 });
 
+test("changing only the manga id does not change match calculations", () => {
+  const user = userProfile({ action: 0.9, tension: 0.8, storySpeed: 0.8, catharsis: 0.8 });
+  const original = mangaProfile("original", {
+    action: 0.85,
+    tension: 0.75,
+    storySpeed: 0.8,
+    catharsis: 0.9,
+    violence: 0.4,
+  });
+  const renamed = { ...original, mangaId: "renamed", title: "renamed" };
+  const first = calculateMatch(user, original);
+  const second = calculateMatch(user, renamed);
+
+  assert.equal(first.displayScore, second.displayScore);
+  assert.equal(first.confidenceScore, second.confidenceScore);
+  assert.equal(first.confidenceLabel, second.confidenceLabel);
+  assert.deepEqual(first.matchedTraits, second.matchedTraits);
+  assert.deepEqual(first.cautionTraits, second.cautionTraits);
+});
+
 test("a near-complete feature match ranks above a mismatch", () => {
   const user = userProfile({ action: 0.95, storySpeed: 0.85, tension: 0.9, catharsis: 0.9 });
   const close = calculateMatch(user, mangaProfile("close", { action: 0.9, storySpeed: 0.8, tension: 0.9, catharsis: 0.85 }));
