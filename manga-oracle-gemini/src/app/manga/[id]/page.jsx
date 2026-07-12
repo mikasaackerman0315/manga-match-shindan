@@ -3,6 +3,7 @@ import StoreLinks from "../../StoreLinks";
 import MangaCover from "../../../components/MangaCover";
 import SiteHeader from "../../../components/SiteHeader";
 import WatchLaterButton from "../../../components/WatchLaterButton";
+import SavedMatchPanel from "../../../components/SavedMatchPanel";
 import { ALL_MANGA, getMangaById, getRelatedManga } from "../../../data/mangaCatalog";
 import { getMangaCoverForItem } from "../../../data/mangaCovers";
 
@@ -239,7 +240,8 @@ export default function MangaDetailPage({ params }) {
             </div>
           </div>
 
-          <aside className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.06)] md:p-6">
+          <aside className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.06)] md:p-6 [&>h2]:hidden [&>p]:hidden [&>a]:hidden">
+            <SavedMatchPanel mangaId={manga.id} title={title} />
             <h2 className="text-lg font-black">あなたとの相性</h2>
             <p className="mt-4 text-sm leading-7 text-black/68">
               診断に答えると、回答とV2特徴量を使ってこの作品との相性を計算します。

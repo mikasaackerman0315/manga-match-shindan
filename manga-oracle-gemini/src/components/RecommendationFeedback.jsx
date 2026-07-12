@@ -8,20 +8,29 @@ import { trackEvent } from "@/app/analytics";
 const OPTIONS = [
   ["want_to_read", "読みたい"],
   ["looks_interesting", "面白そう"],
+  ["read_liked", "読んで面白かった"],
   ["read_not_fit", "合わなかった"],
+  ["hide", "今後表示しない"],
+];
+
+const REASONS = [
+  ["too_dark", "暗すぎた"], ["too_gory", "グロかった"], ["too_romantic", "恋愛が多かった"],
+  ["too_complex", "難しすぎた"], ["too_slow", "展開が遅かった"], ["too_long", "長すぎた"],
+  ["characters", "キャラクター"], ["art", "絵柄"], ["other", "その他"],
 ];
 
 export default function RecommendationFeedback({ mangaId, title }) {
   const [selected, setSelected] = useState("");
+  const [reason, setReason] = useState("");
 
-  const select = (kind) => {
+  const select = (kind, nextReason = null) => {
     const diagnosis = loadDiagnosisSnapshot();
     const saved = saveRecommendationFeedback({
       diagnosisId: diagnosis?.id || null,
       mangaId,
       title,
       kind,
-      reason: null,
+      reason: nextReason,
     });
     if (!saved) return;
     setSelected(kind);
@@ -46,6 +55,17 @@ export default function RecommendationFeedback({ mangaId, title }) {
           {label}
         </button>
       ))}
+      {["read_not_fit", "hide"].includes(selected) && (
+        <select
+          value={reason}
+          onChange={(event) => { setReason(event.target.value); select(selected, event.target.value || null); }}
+          className="min-h-8 rounded-md border border-black/15 bg-white px-2 text-[11px]"
+          aria-label="合わなかった理由"
+        >
+          <option value="">理由を選ぶ</option>
+          {REASONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      )}
     </div>
   );
 }
