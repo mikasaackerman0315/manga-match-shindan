@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createMetadataStore } from "@/domain/mangaMetadata/store";
-import { isMetadataAdminEnabled, secureTokenMatches } from "@/domain/mangaMetadata/security";
+import { isMetadataAdminEnabled, isSameOriginJsonMutation, secureTokenMatches } from "@/domain/mangaMetadata/security";
 
 function authorize(request: Request): NextResponse | null {
   if (!isMetadataAdminEnabled()) return NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -21,6 +21,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   const rejection = authorize(request);
   if (rejection) return rejection;
+  if (!isSameOriginJsonMutation(request)) return NextResponse.json({ error: "invalid_origin_or_content_type" }, { status: 403 });
   const body = await request.json().catch(() => null) as { id?: string; decision?: string } | null;
   if (!body?.id || !["approved", "rejected"].includes(body.decision || "")) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });

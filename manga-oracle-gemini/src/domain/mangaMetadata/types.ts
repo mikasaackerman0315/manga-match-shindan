@@ -75,3 +75,15 @@ export type MangaUpdateCandidate = {
   decision: CandidateDecision;
   createdAt: string;
 };
+
+export type MangaUpdateRun = {
+  id: string;
+  mode: "dry_run" | "apply";
+  startedAt: string;
+  finishedAt: string | null;
+  processedCount: number;
+  successCount: number;
+  failureCount: number;
+  candidateCount: number;
+  errorSummary: string[];
+};
