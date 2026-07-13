@@ -1382,7 +1382,7 @@ function FreeTextScreen({
     privacy: "Your note is used only for this AI diagnosis",
   };
 
-  const useExample = (label) => {
+  const applyExample = (label) => {
     setFreeText((current) => {
       const trimmed = current.trim();
       if (!trimmed) return label;
@@ -1461,7 +1461,7 @@ function FreeTextScreen({
                   <button
                     key={example.label}
                     type="button"
-                    onClick={() => useExample(example.label)}
+                    onClick={() => applyExample(example.label)}
                     className="flex min-h-[50px] items-center gap-4 rounded-full border border-[#efb1aa] bg-white/35 px-6 text-left text-sm font-medium transition hover:-translate-y-0.5 hover:border-[#c0392b] hover:bg-white md:text-base"
                   >
                     <span className="w-5 text-xl text-[#e13f36]">{example.icon}</span>
