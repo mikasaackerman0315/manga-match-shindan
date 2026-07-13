@@ -165,14 +165,15 @@ function MangaCard({ manga, index, pageType, matchScore }) {
   const cover = getMangaCoverForItem(manga);
   const title = manga.title_ja || manga.title_en || manga.id;
   const description = manga.desc_ja || manga.desc_en || "マンガマッチ診断のデータベースに登録されている漫画です。";
-  const tags = (manga.tags || []).slice(0, 3).map((tag) => tagLabels[tag]).filter(Boolean);
+  const tags = (manga.tags || []).slice(0, 2).map((tag) => tagLabels[tag]).filter(Boolean);
 
   return (
-    <article className="group relative min-h-[246px] overflow-hidden rounded-xl border border-black/10 bg-white/88 p-4 shadow-[0_14px_34px_rgba(10,10,10,0.035)] transition-shadow hover:shadow-[0_18px_40px_rgba(10,10,10,0.06)]">
+    <article className="group relative min-h-[244px] overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[rgba(166,61,64,0.35)]">
       <a href={`/manga/${manga.id}`} className="absolute inset-0 z-0" aria-label={`${title}の詳細を見る`} />
-      <div className="relative z-10 flex gap-4 pointer-events-none">
+      <WatchLaterButton item={manga} sourceContext="漫画一覧" compact iconOnly className="pointer-events-auto absolute right-3 top-3 z-20" />
+      <div className="pointer-events-none relative z-10 flex gap-4 pr-10">
         <div className="relative shrink-0">
-          <div className="absolute -left-2 -top-2 z-10 rounded-md bg-[#c0392b] px-2 py-1 text-xs font-black text-white">
+          <div className="absolute -left-2 -top-2 z-10 rounded-[8px] bg-[var(--accent)] px-2 py-1 text-xs font-semibold text-white">
             {String(index + 1).padStart(2, "0")}
           </div>
           <MangaCover
@@ -189,33 +190,26 @@ function MangaCard({ manga, index, pageType, matchScore }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="line-clamp-2 text-lg font-black leading-snug transition-colors group-hover:text-[#c0392b]" style={{ fontFamily: browseSerif }}>
+            <h2 className="line-clamp-2 text-lg font-semibold leading-snug transition-colors group-hover:text-[var(--accent)]" style={{ fontFamily: browseSerif }}>
               {title}
             </h2>
-            <span className="shrink-0 text-black/45">♡</span>
           </div>
-          <p className="mt-1 line-clamp-1 text-[11px] font-bold text-black/48">
-            {manga.author} / {manga.year || "年不明"} / {statusLabel[manga.status] || manga.status || "不明"}
+          <p className="mt-1 line-clamp-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            {manga.author} / {statusLabel[manga.status] || manga.status || "不明"}
             {manga.volumes ? ` / ${manga.volumes}巻` : ""}
           </p>
           {matchScore > 0 && (
-            <p className="mt-2 text-[11px] font-black text-[#c0392b]">プロフィール相性 +{matchScore}</p>
+            <p className="mt-2 text-[11px] font-semibold text-[var(--accent)]">プロフィール相性 +{matchScore}</p>
           )}
           {tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.map((tag) => (
-                <span key={tag} className="rounded border border-black/8 bg-[#f3f0e9] px-2 py-1 text-[10px] font-bold text-black/58">{tag}</span>
+                <span key={tag} className="ui-tag">{tag}</span>
               ))}
             </div>
           )}
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-black/68">{description}</p>
+          <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
         </div>
-      </div>
-      <div className="relative z-20 mt-4 grid grid-cols-2 gap-2 pointer-events-auto">
-        <WatchLaterButton item={manga} sourceContext="漫画一覧" compact className="justify-center" />
-        <a href={`/manga/${manga.id}`} className="flex min-h-[34px] items-center justify-center rounded-md bg-[#0a0a0a] px-3 py-1.5 text-[11px] font-black text-[#fffdf9] transition hover:bg-[#c0392b]">
-          詳しく見る
-        </a>
       </div>
     </article>
   );
@@ -255,7 +249,7 @@ export default function ProfileAwareMangaGrid({ items, startIndex, pageType, sor
           あなた向け順を使うには、好みプロフィールを設定してください。
         </div>
       )}
-      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {sortedItems.map(({ manga, originalIndex, score }, displayIndex) => (
           <MangaCard key={`${manga.id}-${originalIndex}`} manga={manga} index={startIndex + displayIndex} pageType={pageType} matchScore={sortMode === "profile" ? score : 0} />
         ))}

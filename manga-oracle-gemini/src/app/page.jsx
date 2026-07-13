@@ -478,15 +478,15 @@ function buildResultInsights(recommendations = [], language = "ja", userProfile 
 
 function ResultDashboardCard({ rec, index, language, t, featured = false, onHiddenChange }) {
   const title = getDisplayTitle(rec, language);
-  const tags = (rec.tags || []).slice(0, 4);
+  const tags = (rec.tags || []).slice(0, 2);
   const match = getMatchPresentation(rec, language);
 
   if (match.hidden) return null;
 
   return (
-    <article className="grid gap-5 rounded-xl border border-black/10 bg-white/88 p-4 shadow-[0_18px_45px_rgba(10,10,10,0.055)] md:grid-cols-[180px_minmax(0,1fr)] md:p-5 2xl:grid-cols-[190px_minmax(0,1fr)_230px]">
+    <article className="content-card grid gap-5 p-4 md:grid-cols-[180px_minmax(0,1fr)] md:p-5 2xl:grid-cols-[190px_minmax(0,1fr)_230px]">
       <div className="relative">
-        <div className="absolute left-[-8px] top-[-8px] z-10 rounded-md bg-[#c0392b] px-2.5 py-1.5 text-sm font-black text-white">
+        <div className="absolute left-[-8px] top-[-8px] z-10 rounded-md bg-[var(--accent)] px-2.5 py-1.5 text-sm font-bold text-white">
           {String(index + 1).padStart(2, "0")}
         </div>
         <MangaCover title={rec.title_ja || rec.title_en} id={rec.id} author={rec.author} size={featured ? "hero" : "result"} />
@@ -501,7 +501,7 @@ function ResultDashboardCard({ rec, index, language, t, featured = false, onHidd
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {tags.map((tag) => (
-              <span key={tag} className="rounded-md border border-black/8 bg-[#f6f2ea] px-2.5 py-1 text-[11px] font-bold text-black/60">
+              <span key={tag} className="ui-tag">
                 {getTagLabel(tag, language)}
               </span>
             ))}
@@ -509,18 +509,18 @@ function ResultDashboardCard({ rec, index, language, t, featured = false, onHidd
         )}
         {rec.description && <p className="mt-4 text-sm leading-7 text-black/70">{rec.description}</p>}
         {rec.reason && (
-          <div className="mt-4 rounded-lg border border-[#e9afa8]/70 bg-[#fff6f4] px-4 py-3">
-            <div className="mb-2 text-xs font-black text-[#c0392b]">{language === "ja" ? "あなたに合う理由" : "Why It Fits"}</div>
+          <div className="mt-4 border-l-2 border-[var(--accent)] bg-[var(--surface-subtle)] px-4 py-3">
+            <div className="mb-2 text-xs font-bold text-[var(--accent)]">{language === "ja" ? "あなたに合う理由" : "Why It Fits"}</div>
             <p className="text-sm leading-6 text-black/70">{rec.reason}</p>
           </div>
         )}
         {match.matchedTraits.length > 0 && (
-          <div className="mt-4 rounded-lg border border-black/8 bg-[#f8f5ef] px-4 py-3">
-            <div className="mb-2 text-xs font-black text-black/60">{language === "ja" ? "好みと一致したポイント" : "Matched Preferences"}</div>
+          <div className="mt-4 border-t border-[var(--border)] pt-4">
+            <div className="mb-2 text-xs font-bold text-[var(--text-secondary)]">{language === "ja" ? "好みと一致したポイント" : "Matched Preferences"}</div>
             <ul className="space-y-1.5 text-sm leading-6 text-black/68">
               {match.matchedTraits.map((trait) => (
                 <li key={trait.key} className="flex gap-2">
-                  <span className="text-[#c0392b]">✓</span>
+                  <span className="text-[var(--accent)]">✓</span>
                   <span>{trait.label}</span>
                 </li>
               ))}
@@ -528,8 +528,8 @@ function ResultDashboardCard({ rec, index, language, t, featured = false, onHidd
           </div>
         )}
         {match.cautionTraits.length > 0 && (
-          <div className="mt-3 rounded-lg border border-[#d9b75f]/45 bg-[#fffaf0] px-4 py-3">
-            <div className="mb-2 text-xs font-black text-black/60">{language === "ja" ? "確認しておきたいポイント" : "Points To Consider"}</div>
+          <div className="mt-3 border-t border-[var(--border)] pt-4">
+            <div className="mb-2 text-xs font-bold text-[var(--text-secondary)]">{language === "ja" ? "確認しておきたいポイント" : "Points To Consider"}</div>
             <ul className="space-y-1.5 text-sm leading-6 text-black/68">
               {match.cautionTraits.map((trait) => (
                 <li key={trait.key} className="flex gap-2">
@@ -547,9 +547,9 @@ function ResultDashboardCard({ rec, index, language, t, featured = false, onHidd
           <div className="text-xs font-bold text-black/52">{match.heading}</div>
           {match.hasScore ? (
             <>
-              <div className="mt-1 text-4xl font-black text-[#c0392b]" style={{ fontFamily: modeSerif }}>{match.score}%</div>
+              <div className="mt-1 text-4xl font-bold text-[var(--accent)]" style={{ fontFamily: modeSerif }}>{match.score}%</div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/8">
-                <div className="h-full rounded-full bg-[#c0392b]" style={{ width: `${match.score}%` }} />
+                <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${match.score}%` }} />
               </div>
               <div className="mt-2 text-[11px] font-bold text-black/48">
                 {language === "ja" ? `信頼度: ${match.confidence}` : `Confidence: ${match.confidence}`}
@@ -587,15 +587,14 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
     <div
       className="min-h-screen overflow-x-hidden antialiased"
       style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f7f2ea 42%, #f5f3ee 100%)",
-        color: "#0a0a0a",
+        backgroundColor: "var(--background)",
+        color: "var(--text-primary)",
         fontFamily: modeSans,
       }}
     >
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={onRetake} active="diagnosis" />
 
-      <main className="mx-auto max-w-[1920px] px-5 py-6 md:px-8 xl:px-10 2xl:px-12">
+      <main className="page-container py-6 md:py-8">
         <div className="mb-5 flex items-center gap-2 text-xs font-bold text-black/46">
           <a href="/" className="transition hover:text-[#c0392b]">ホーム</a>
           <span>›</span>
@@ -605,24 +604,24 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
         </div>
 
         <div className="grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)_300px] 2xl:gap-6 2xl:grid-cols-[220px_minmax(0,1fr)_310px]">
-          <aside className="space-y-5">
-            <section className="rounded-xl border border-black/10 bg-white/88 p-5 text-center shadow-[0_16px_38px_rgba(10,10,10,0.045)]">
+          <aside className="min-w-0 space-y-5">
+            <section className="content-card p-5 text-center">
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-[#f0c1bb] text-[#c0392b]">
                 <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4L19 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
-              <h2 className="mt-5 text-lg font-black text-[#c0392b]">{language === "ja" ? "診断が完了しました！" : "Diagnosis Complete"}</h2>
+              <h2 className="mt-5 break-words text-lg font-bold text-[var(--accent)]">{language === "ja" ? "診断が完了しました！" : "Diagnosis Complete"}</h2>
               {restoredAt && (
-                <div className="mt-3 rounded-md border border-[#e9afa8]/70 bg-[#fff6f4] px-3 py-2 text-xs font-black text-[#c0392b]">
+                <div className="mt-3 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-bold text-[var(--accent)]">
                   {language === "ja" ? "前回の診断結果" : "Previous diagnosis"}
                 </div>
               )}
               <p className="mt-3 text-sm leading-7 text-black/70">
                 {language === "ja" ? `あなたに合う漫画を${recommendations.length}作品見つけました` : `Found ${recommendations.length} manga matches for you.`}
               </p>
-              <a href="/watchlist" className="mt-5 flex h-11 items-center justify-center rounded-md bg-[#c0392b] text-sm font-black text-white shadow-[0_12px_30px_rgba(192,57,43,0.18)]">
+              <a href="/watchlist" className="ui-button ui-button-primary mt-5 w-full">
                 {language === "ja" ? "保存リストを見る" : "View Watchlist"}
               </a>
-              <button type="button" onClick={onRetake} className="mt-2 flex h-11 w-full items-center justify-center rounded-md border border-black/18 bg-white text-sm font-black transition hover:border-[#c0392b] hover:text-[#c0392b]">
+              <button type="button" onClick={onRetake} className="ui-button ui-button-secondary mt-2 w-full">
                 {language === "ja" ? "もう一度診断する" : "Retake"}
               </button>
               {restoredAt && (
@@ -632,20 +631,20 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
               )}
             </section>
 
-            <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
+            <section className="content-card p-5">
               <div className="text-xs font-black text-black/50">{language === "ja" ? "診断した日時" : "Diagnosed At"}</div>
               <div className="mt-2 text-sm font-bold text-black/72">{nowLabel}</div>
             </section>
 
-            <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
-              <h3 className="text-sm font-black">{language === "ja" ? "結果をシェアする" : "Share Result"}</h3>
+            <section className="content-card p-5">
+              <h3 className="text-sm font-bold">{language === "ja" ? "結果をシェアする" : "Share Result"}</h3>
               <button type="button" onClick={onShare} className="mt-4 flex h-10 w-full items-center justify-center rounded-md border border-black/16 bg-white text-sm font-bold transition hover:border-[#c0392b] hover:text-[#c0392b]">
                 {language === "ja" ? "結果を共有する" : "Share"}
               </button>
             </section>
 
-            <section className="rounded-xl border border-[#efc8c2] bg-[#fff8f5] p-5 shadow-[0_16px_38px_rgba(192,57,43,0.06)]">
-              <h3 className="text-base font-black">{language === "ja" ? "もっと精度を上げたい方へ" : "Want Better Matches?"}</h3>
+            <section className="content-card bg-[var(--surface-subtle)] p-5">
+              <h3 className="text-base font-bold">{language === "ja" ? "もっと精度を上げたい方へ" : "Want Better Matches?"}</h3>
               <p className="mt-3 text-sm leading-7 text-black/66">
                 {language === "ja" ? "気になった作品を保存しておくと、後から読み返しやすくなります。" : "Save interesting titles so you can revisit them later."}
               </p>
@@ -665,24 +664,16 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
               </div>
             )}
 
-            <section className="mb-6 overflow-hidden rounded-xl border border-black/10 bg-white/88 shadow-[0_18px_45px_rgba(10,10,10,0.055)]">
-              <div className="grid md:grid-cols-[minmax(0,1fr)_250px]">
-                <div className="p-6 md:p-8">
+            <section className="content-card mb-6 overflow-hidden">
+              <div className="p-6 md:p-8">
                   <div className="text-sm font-black text-black/68">{language === "ja" ? "あなたのタイプ" : "Your Type"}</div>
-                  <h1 className="mt-3 text-3xl font-black leading-tight md:text-[40px]" style={{ fontFamily: modeSerif }}>{insights.typeTitle}</h1>
+                  <h1 className="mt-3 text-[28px] font-bold leading-[1.35] md:text-[34px]" style={{ fontFamily: modeSerif }}>{insights.typeTitle}</h1>
                   <p className="mt-4 max-w-2xl text-sm leading-7 text-black/70 md:text-base">{insights.typeDescription}</p>
-                </div>
-                <div className="relative hidden min-h-[190px] border-l border-black/8 bg-[#f7efe8] md:block">
-                  <div className="absolute inset-0 opacity-50" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.14) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-                  <div className="absolute bottom-0 right-8 h-36 w-28 rounded-t-full border border-[#e6c9bd] bg-white/58" />
-                  <div className="absolute bottom-8 right-16 h-20 w-16 rounded-md border border-[#d8b6a9] bg-[#fffdf9]" />
-                  <div className="absolute bottom-12 right-24 h-12 w-12 rounded-full bg-[#c0392b]/12" />
-                </div>
               </div>
             </section>
 
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="border-l-4 border-[#c0392b] pl-3 text-xl font-black">
+              <h2 className="border-l-4 border-[var(--accent)] pl-3 text-xl font-bold">
                 {language === "ja" ? `あなたにおすすめの作品 TOP${recommendations.length}` : `Top ${recommendations.length} Manga For You`}
               </h2>
               <p className="hidden text-xs text-black/50 md:block">{language === "ja" ? "V2特徴量がある作品のみ相性を表示します" : "Match scores appear only for titles with V2 features."}</p>
@@ -698,19 +689,19 @@ function ResultDashboardScreen({ language, setLanguage, results, t, onRetake, on
             <RelatedThemeLinks recommendations={recommendations} language={language} />
           </section>
 
-          <aside className="space-y-5">
-            <section className="rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.035)]">
-              <h3 className="text-sm font-black">{language === "ja" ? "あなたのキーワード" : "Keywords"}</h3>
+          <aside className="min-w-0 space-y-5">
+            <section className="content-card p-5">
+              <h3 className="text-sm font-bold">{language === "ja" ? "あなたのキーワード" : "Keywords"}</h3>
               <div className="mt-4 flex flex-wrap gap-2">
                 {insights.keywords.map((keyword) => (
-                  <span key={keyword} className="rounded-md border border-black/10 bg-[#f6f2ea] px-3 py-1.5 text-xs font-bold text-black/62">{keyword}</span>
+                  <span key={keyword} className="ui-tag">{keyword}</span>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-xl border border-black/10 bg-white/88 p-5 shadow-[0_16px_38px_rgba(10,10,10,0.045)]">
+            <section className="content-card p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-black">{language === "ja" ? "こんな作品も合いそうです" : "More Matches"}</h3>
+                <h3 className="text-sm font-bold">{language === "ja" ? "こんな作品も合いそうです" : "More Matches"}</h3>
                 <a href="/manga" className="text-xs font-bold text-black/48 transition hover:text-[#c0392b]">{language === "ja" ? "もっと見る" : "More"} →</a>
               </div>
               <div className="space-y-4">
@@ -773,6 +764,7 @@ function ModeIcon({ type, className = "h-7 w-7", style = {} }) {
   if (type === "heart") return <svg {...common}><path d="M12 20.2s-7.2-4.4-9.2-8.7C1.4 8.4 3.3 5 6.5 5c1.9 0 3.2 1 3.9 2.2C11.1 6 12.4 5 14.3 5c3.2 0 5.1 3.4 3.7 6.5-2 4.3-9 8.7-9 8.7Z" /></svg>;
   if (type === "chart") return <svg {...common}><path d="M5 19V9" /><path d="M12 19V5" /><path d="M19 19v-7" /><path d="M3 19h18" /></svg>;
   if (type === "bookmark") return <svg {...common}><path d="M7 4h10v17l-5-3.2L7 21V4Z" /></svg>;
+  if (type === "book") return <svg {...common}><path d="M4 5.5h6.5A3.5 3.5 0 0 1 14 9v11a3.5 3.5 0 0 0-3.5-3.5H4v-11Z" /><path d="M20 5.5h-6.5A3.5 3.5 0 0 0 10 9v11a3.5 3.5 0 0 1 3.5-3.5H20v-11Z" /></svg>;
   if (type === "lightbulb") return <svg {...common}><path d="M8 14.5a6 6 0 1 1 8 0c-.9.8-1.4 1.6-1.6 2.5H9.6c-.2-.9-.7-1.7-1.6-2.5Z" /><path d="M10 21h4" /><path d="M9.5 18.5h5" /></svg>;
   return null;
 }
@@ -834,27 +826,23 @@ function DiagnosisModeScreen({ language, setLanguage, t, onStartMode, onBack }) 
     <div
       className="min-h-screen overflow-x-hidden antialiased"
       style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f6f2ea 34%, #f5f3ee 100%)",
-        color: "#0a0a0a",
+        backgroundColor: "var(--background)",
+        color: "var(--text-primary)",
         fontFamily: modeSans,
       }}
     >
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={() => {}} active="diagnosis" />
 
       <main className="page-heading-frame relative pb-8">
-        <div className="pointer-events-none absolute left-0 top-28 h-72 w-72 opacity-80" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.16) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-        <div className="pointer-events-none absolute right-0 top-0 h-80 w-[520px] rotate-[-8deg] opacity-[0.055]" style={{ backgroundImage: "linear-gradient(90deg, #0a0a0a 1px, transparent 1px), linear-gradient(#0a0a0a 1px, transparent 1px)", backgroundSize: "92px 132px" }} />
-
         <div className="page-heading-breadcrumb relative z-10">
           <button onClick={onBack} className="hover:text-[#c0392b]">{copy.nav[0]}</button>
           <span>›</span>
           <span className="text-[#c0392b]">{copy.nav[1]}</span>
         </div>
 
-        <section className="relative z-10 mt-0 max-w-3xl text-left">
-          <h1 className="text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: modeSerif, fontWeight: 700 }}>{t.chooseMode}</h1>
-          <p className="mt-3 text-base font-medium leading-7 text-black/65 md:text-[15px]">{copy.subtitle}</p>
+        <section className="relative z-10 mt-0 max-w-5xl text-left">
+          <h1 className="page-title xl:whitespace-nowrap" style={{ fontFamily: modeSerif }}>{t.chooseMode}</h1>
+          <p className="page-description">{copy.subtitle}</p>
         </section>
 
         <section className="relative z-10 mx-auto mt-8 grid max-w-[980px] gap-7 md:grid-cols-2">
@@ -863,12 +851,12 @@ function DiagnosisModeScreen({ language, setLanguage, t, onStartMode, onBack }) 
         </section>
 
         <section className="relative z-10 mx-auto mt-8 max-w-[1120px]">
-          <h2 className="text-center text-2xl font-bold tracking-[0.12em]">{copy.canDo}</h2>
-          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#c0392b]" />
-          <div className="mt-8 grid gap-5 md:grid-cols-4">
+          <h2 className="text-center text-2xl font-bold">{copy.canDo}</h2>
+          <div className="mx-auto mt-3 h-0.5 w-12 rounded-full bg-[var(--accent)]" />
+          <div className="mt-8 grid gap-6 md:grid-cols-4">
             {copy.features.map(([icon, title, text]) => (
               <div key={title} className="flex gap-4 border-r border-black/10 last:border-r-0 md:pr-5">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-[#c0392b]"><ModeIcon type={icon} className="h-8 w-8" /></span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] text-[var(--accent)]"><ModeIcon type={icon} className="h-6 w-6" /></span>
                 <span className="text-left">
                   <span className="block font-bold">{title}</span>
                   <span className="mt-2 block text-xs leading-6 text-black/62">{text}</span>
@@ -878,8 +866,8 @@ function DiagnosisModeScreen({ language, setLanguage, t, onStartMode, onBack }) 
           </div>
         </section>
 
-        <section className="relative z-10 mx-auto mt-8 flex max-w-[1120px] items-center gap-6 rounded-lg border border-[#c0392b]/12 bg-[#fff7f3] px-6 py-5">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#f4c7bd] text-white"><ModeIcon type="lightbulb" className="h-9 w-9" /></span>
+        <section className="relative z-10 mx-auto mt-8 flex max-w-[1120px] items-center gap-5 border-t border-[var(--border)] px-2 py-5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] text-[var(--accent)]"><ModeIcon type="lightbulb" className="h-6 w-6" /></span>
           <span>
             <span className="block font-bold text-[#c0392b]">{copy.tipTitle}</span>
             <span className="mt-1 block text-sm text-black/65">{copy.tipText}</span>
@@ -894,7 +882,7 @@ function DiagnosisModeCard({ variant, icon, title, meta, desc, stats, button, on
   const dark = variant === "detailed";
   const accent = dark ? "#d7a447" : "#c0392b";
   return (
-    <button onClick={onClick} className={`rounded-xl p-6 text-left shadow-[0_20px_60px_rgba(10,10,10,0.08)] transition-colors md:p-7 ${dark ? "bg-[#0a0a0a] text-[#f5f3ee]" : "bg-white/86 text-[#0a0a0a]"}`} style={{ border: `1px solid ${dark ? "rgba(215,164,71,0.36)" : "rgba(10,10,10,0.16)"}` }}>
+    <button onClick={onClick} className={`rounded-[var(--radius-medium)] p-6 text-left transition-colors duration-150 md:p-7 ${dark ? "bg-[#191817] text-[#f7f5f1]" : "bg-[var(--surface)] text-[var(--text-primary)]"}`} style={{ border: `1px solid ${dark ? "rgba(215,164,71,0.36)" : "var(--border)"}` }}>
       <div className="mb-6 flex items-start gap-7">
         <ModeIcon type={icon} className="h-14 w-14 shrink-0" style={{ color: accent }} />
         <div>
@@ -912,7 +900,7 @@ function DiagnosisModeCard({ variant, icon, title, meta, desc, stats, button, on
           </div>
         ))}
       </div>
-      <div className={`mt-6 flex items-center justify-center rounded-md px-6 py-3.5 text-sm font-bold transition-all ${dark ? "border border-[#d7a447] text-[#d7a447] hover:bg-[#d7a447] hover:text-[#0a0a0a] hover:shadow-[0_0_0_4px_rgba(215,164,71,0.14),0_18px_42px_rgba(215,164,71,0.18)]" : "bg-[#c0392b] text-white hover:bg-[#d63e32] hover:shadow-[0_0_0_4px_rgba(192,57,43,0.14),0_18px_42px_rgba(192,57,43,0.26)]"}`}>
+      <div className={`mt-6 flex items-center justify-center rounded-md px-6 py-3.5 text-sm font-bold transition-colors duration-150 ${dark ? "border border-[#d7a447] text-[#d7a447] hover:bg-[#d7a447] hover:text-[#191817]" : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"}`}>
         {button} <span className="ml-5">→</span>
       </div>
     </button>
@@ -920,27 +908,27 @@ function DiagnosisModeCard({ variant, icon, title, meta, desc, stats, button, on
 }
 
 const QUIZ_OPTION_VISUALS = {
-  battle: { icon: "⚔", color: "#c0392b", hint_ja: "熱い戦いや勝負を重視します。", hint_en: "Prioritize action and conflict." },
-  mystery: { icon: "◆", color: "#8e44ad", hint_ja: "謎解きや先が読めない展開を重視します。", hint_en: "Prioritize mystery and suspense." },
-  romance: { icon: "♥", color: "#d94d65", hint_ja: "恋愛や関係性の揺れを重視します。", hint_en: "Prioritize romance and relationships." },
-  self_discovery: { icon: "✎", color: "#3aa7a3", hint_ja: "成長や心の変化を重視します。", hint_en: "Prioritize growth and self-discovery." },
-  sports: { icon: "○", color: "#2f80ed", hint_ja: "競技や努力の熱さを重視します。", hint_en: "Prioritize competition and effort." },
-  survival: { icon: "△", color: "#d35400", hint_ja: "危機感と生き残る緊張を重視します。", hint_en: "Prioritize survival tension." },
-  friendship: { icon: "◎", color: "#b7950b", hint_ja: "仲間との絆やチーム感を重視します。", hint_en: "Prioritize bonds and teamwork." },
-  fantasy: { icon: "♜", color: "#399267", hint_ja: "魔法や異世界の広がりを重視します。", hint_en: "Prioritize fantasy worlds." },
-  sci_fi: { icon: "◌", color: "#3282b8", hint_ja: "科学・未来・近未来感を重視します。", hint_en: "Prioritize sci-fi ideas." },
-  historical: { icon: "▥", color: "#9a6b3f", hint_ja: "時代性や歴史の空気を重視します。", hint_en: "Prioritize historical atmosphere." },
-  horror: { icon: "◐", color: "#30343f", hint_ja: "怖さや不穏な空気を重視します。", hint_en: "Prioritize horror and unease." },
-  modern: { icon: "□", color: "#59656f", hint_ja: "現代の生活感や身近さを重視します。", hint_en: "Prioritize modern realism." },
-  school: { icon: "◇", color: "#607d8b", hint_ja: "学校や青春の空気を重視します。", hint_en: "Prioritize school life." },
-  virtual: { icon: "⌘", color: "#4a69bd", hint_ja: "ゲーム・仮想世界の面白さを重視します。", hint_en: "Prioritize virtual worlds." },
-  workplace: { icon: "▤", color: "#8d6e63", hint_ja: "仕事や専門分野の面白さを重視します。", hint_en: "Prioritize work and expertise." },
-  serious: { icon: "■", color: "#242424", hint_ja: "重みのある読後感を重視します。", hint_en: "Prioritize serious tone." },
-  light_comedy: { icon: "☻", color: "#f39c12", hint_ja: "楽しく読める軽さを重視します。", hint_en: "Prioritize comedy and lightness." },
-  dark: { icon: "●", color: "#2c2c34", hint_ja: "暗さや刺さる展開を重視します。", hint_en: "Prioritize dark intensity." },
-  healing: { icon: "☼", color: "#e67e22", hint_ja: "やさしさや癒しを重視します。", hint_en: "Prioritize comfort." },
-  emotional: { icon: "涙", color: "#3498db", hint_ja: "感情が動く展開を重視します。", hint_en: "Prioritize emotional impact." },
-  any: { icon: "…", color: "#9b9b9b", hint_ja: "条件を固定せず、広めに探します。", hint_en: "Keep this condition open." },
+  battle: { iconType: "target", color: "#a63d40", hint_ja: "熱い戦いや勝負を重視します。", hint_en: "Prioritize action and conflict." },
+  mystery: { iconType: "search", color: "#a63d40", hint_ja: "謎解きや先が読めない展開を重視します。", hint_en: "Prioritize mystery and suspense." },
+  romance: { iconType: "heart", color: "#a63d40", hint_ja: "恋愛や関係性の揺れを重視します。", hint_en: "Prioritize romance and relationships." },
+  self_discovery: { iconType: "chart", color: "#a63d40", hint_ja: "成長や心の変化を重視します。", hint_en: "Prioritize growth and self-discovery." },
+  sports: { iconType: "target", color: "#a63d40", hint_ja: "競技や努力の熱さを重視します。", hint_en: "Prioritize competition and effort." },
+  survival: { iconType: "target", color: "#a63d40", hint_ja: "危機感と生き残る緊張を重視します。", hint_en: "Prioritize survival tension." },
+  friendship: { iconType: "heart", color: "#a63d40", hint_ja: "仲間との絆やチーム感を重視します。", hint_en: "Prioritize bonds and teamwork." },
+  fantasy: { iconType: "sparkles", color: "#a63d40", hint_ja: "魔法や異世界の広がりを重視します。", hint_en: "Prioritize fantasy worlds." },
+  sci_fi: { iconType: "target", color: "#a63d40", hint_ja: "科学・未来・近未来感を重視します。", hint_en: "Prioritize sci-fi ideas." },
+  historical: { iconType: "bookmark", color: "#a63d40", hint_ja: "時代性や歴史の空気を重視します。", hint_en: "Prioritize historical atmosphere." },
+  horror: { iconType: "search", color: "#a63d40", hint_ja: "怖さや不穏な空気を重視します。", hint_en: "Prioritize horror and unease." },
+  modern: { iconType: "clipboard", color: "#a63d40", hint_ja: "現代の生活感や身近さを重視します。", hint_en: "Prioritize modern realism." },
+  school: { iconType: "bookmark", color: "#a63d40", hint_ja: "学校や青春の空気を重視します。", hint_en: "Prioritize school life." },
+  virtual: { iconType: "target", color: "#a63d40", hint_ja: "ゲーム・仮想世界の面白さを重視します。", hint_en: "Prioritize virtual worlds." },
+  workplace: { iconType: "clipboard", color: "#a63d40", hint_ja: "仕事や専門分野の面白さを重視します。", hint_en: "Prioritize work and expertise." },
+  serious: { iconType: "bookmark", color: "#a63d40", hint_ja: "重みのある読後感を重視します。", hint_en: "Prioritize serious tone." },
+  light_comedy: { iconType: "sparkles", color: "#a63d40", hint_ja: "楽しく読める軽さを重視します。", hint_en: "Prioritize comedy and lightness." },
+  dark: { iconType: "search", color: "#a63d40", hint_ja: "暗さや刺さる展開を重視します。", hint_en: "Prioritize dark intensity." },
+  healing: { iconType: "heart", color: "#a63d40", hint_ja: "やさしさや癒しを重視します。", hint_en: "Prioritize comfort." },
+  emotional: { iconType: "heart", color: "#a63d40", hint_ja: "感情が動く展開を重視します。", hint_en: "Prioritize emotional impact." },
+  any: { iconType: "chat", color: "#6b6762", hint_ja: "条件を固定せず、広めに探します。", hint_en: "Keep this condition open." },
 };
 
 function getQuizOptionVisual(value) {
@@ -950,11 +938,11 @@ function getQuizOptionVisual(value) {
   if (value?.includes("mystery")) return QUIZ_OPTION_VISUALS.mystery;
   if (value?.includes("horror") || value?.includes("dark")) return QUIZ_OPTION_VISUALS.horror;
   if (value?.includes("healing") || value?.includes("warm")) return QUIZ_OPTION_VISUALS.healing;
-  if (value?.includes("fame")) return { icon: "★", color: "#c0392b", hint_ja: "知名度や話題性の好みを反映します。", hint_en: "Use popularity preference." };
-  if (value?.includes("type")) return { icon: "▣", color: "#c0392b", hint_ja: "作品タイプの好みを反映します。", hint_en: "Use manga type preference." };
-  if (value?.includes("reading")) return { icon: "↗", color: "#c0392b", hint_ja: "読み進める快感の好みを反映します。", hint_en: "Use reading-flow preference." };
-  if (value?.includes("immersion")) return { icon: "◎", color: "#c0392b", hint_ja: "没入感の好みを反映します。", hint_en: "Use immersion preference." };
-  return { icon: "•", color: "#7b746d", hint_ja: "この条件を候補に反映します。", hint_en: "Use this preference for matching." };
+  if (value?.includes("fame")) return { iconType: "sparkles", color: "#a63d40", hint_ja: "知名度や話題性の好みを反映します。", hint_en: "Use popularity preference." };
+  if (value?.includes("type")) return { iconType: "clipboard", color: "#a63d40", hint_ja: "作品タイプの好みを反映します。", hint_en: "Use manga type preference." };
+  if (value?.includes("reading")) return { iconType: "book", color: "#a63d40", hint_ja: "読み進める快感の好みを反映します。", hint_en: "Use reading-flow preference." };
+  if (value?.includes("immersion")) return { iconType: "target", color: "#a63d40", hint_ja: "没入感の好みを反映します。", hint_en: "Use immersion preference." };
+  return { iconType: "chat", color: "#6b6762", hint_ja: "この条件を候補に反映します。", hint_en: "Use this preference for matching." };
 }
 
 function getQuizText(item, language) {
@@ -1020,20 +1008,16 @@ function QuizQuestionScreen({
 
   return (
     <div
-      className="h-screen overflow-hidden antialiased"
+      className="min-h-screen overflow-x-hidden antialiased xl:h-screen xl:overflow-hidden"
       style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f6f2ea 46%, #f5f3ee 100%)",
-        color: "#0a0a0a",
+        backgroundColor: "var(--background)",
+        color: "var(--text-primary)",
         fontFamily: modeSans,
       }}
     >
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={() => {}} active="diagnosis" />
 
-      <main className="relative mx-auto grid h-[calc(100vh-80px)] max-w-[1920px] gap-5 px-6 py-4 md:px-7 xl:grid-cols-[280px_minmax(0,1fr)_320px] xl:px-8 2xl:px-10">
-        <div className="pointer-events-none absolute left-0 top-24 h-80 w-80 opacity-70" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.14) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-        <div className="pointer-events-none absolute right-0 top-0 hidden h-96 w-[560px] rotate-[-8deg] opacity-[0.04] xl:block" style={{ backgroundImage: "linear-gradient(90deg, #0a0a0a 1px, transparent 1px), linear-gradient(#0a0a0a 1px, transparent 1px)", backgroundSize: "96px 132px" }} />
-
+      <main className="relative mx-auto grid min-h-[calc(100vh-80px)] max-w-[1536px] gap-5 px-4 py-4 sm:px-6 md:px-8 xl:h-[calc(100vh-80px)] xl:grid-cols-[260px_minmax(0,1fr)_300px] xl:px-8">
         <aside className="relative z-10 hidden h-full flex-col border-r border-black/10 pr-6 xl:flex">
           <button onClick={() => onBack(true)} className="mb-6 flex items-center gap-3 text-sm text-black/65 transition hover:text-[#c0392b]">
             <span>←</span>
@@ -1082,12 +1066,12 @@ function QuizQuestionScreen({
                 <button
                   key={opt.v}
                   onClick={() => onAnswer(q.id, opt.v, q.type, q.max)}
-                  className="group relative min-h-[82px] rounded-lg bg-white/82 p-3.5 text-left shadow-[0_16px_45px_rgba(10,10,10,0.045)] transition hover:-translate-y-0.5"
-                  style={{ border: `1px solid ${selected ? "#c0392b" : "rgba(10,10,10,0.14)"}` }}
+                  className="group relative min-h-[82px] rounded-[var(--radius-small)] bg-[var(--surface)] p-3.5 text-left transition-colors duration-150 hover:border-[var(--accent)]"
+                  style={{ border: `1px solid ${selected ? "var(--accent)" : "var(--border)"}`, backgroundColor: selected ? "#fcf4f2" : "var(--surface)" }}
                 >
                   <span className="absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border text-xs" style={{ borderColor: selected ? "#c0392b" : "rgba(10,10,10,0.22)", backgroundColor: selected ? "#c0392b" : "transparent", color: selected ? "#fff" : "transparent" }}>✓</span>
                   <span className="flex items-start gap-4 pr-7">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center text-2xl font-bold" style={{ color: visual.color }}>{visual.icon}</span>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)]" style={{ color: visual.color }}><ModeIcon type={visual.iconType} className="h-5 w-5" /></span>
                     <span className="min-w-0">
                       <span className="block text-base font-bold leading-6">{getQuizText(opt, language)}</span>
                       <span className="mt-1.5 block text-xs leading-5 text-black/60">{language === "ja" ? visual.hint_ja : visual.hint_en}</span>
@@ -1099,7 +1083,7 @@ function QuizQuestionScreen({
           </div>
 
           <div className="mt-4 grid items-center gap-4 md:grid-cols-[160px_1fr_220px]">
-            <button onClick={() => onBack(false)} className="rounded-md border border-black/18 bg-white px-5 py-3 text-sm font-bold transition hover:border-[#c0392b] hover:text-[#c0392b]">
+            <button onClick={() => onBack(false)} className="ui-button ui-button-secondary">
               ← {copy.back}
             </button>
             <div className="text-center text-sm text-black/68">
@@ -1108,7 +1092,7 @@ function QuizQuestionScreen({
             <button
               onClick={onNext}
               disabled={!canProceed()}
-              className="rounded-md bg-[#c0392b] px-6 py-3 text-sm font-bold text-white shadow-[0_16px_38px_rgba(192,57,43,0.22)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
+              className="ui-button ui-button-primary disabled:cursor-not-allowed disabled:opacity-35"
             >
               {copy.next} →
             </button>
@@ -1117,7 +1101,7 @@ function QuizQuestionScreen({
 
         <aside className="relative z-10 hidden xl:block">
           <div className="sticky top-24 space-y-4">
-            <div className="rounded-lg border border-[#d7a447]/20 bg-[#fff9ed]/86 p-6 shadow-[0_20px_60px_rgba(10,10,10,0.05)]">
+            <div className="content-card p-6">
               <div className="mb-5 flex items-center gap-3">
                 <ModeIcon type="lightbulb" className="h-7 w-7 text-[#d7a447]" />
                 <h2 className="font-bold">{copy.hintTitle}</h2>
@@ -1127,7 +1111,7 @@ function QuizQuestionScreen({
               </ul>
             </div>
 
-            <div className="rounded-lg border border-black/10 bg-[#fff9ed]/86 p-5 shadow-[0_20px_60px_rgba(10,10,10,0.05)]">
+            <div className="content-card p-5">
               <h3 className="mb-4 text-sm font-bold">{copy.selectedTitle}</h3>
               <div className="space-y-3">
                 {selectedOptions.length === 0 && (
@@ -1137,7 +1121,7 @@ function QuizQuestionScreen({
                   const visual = getQuizOptionVisual(opt.v);
                   return (
                     <div key={opt.v} className="flex items-center gap-3 rounded-md border border-black/10 bg-white px-3 py-3">
-                      <span className="text-xl font-bold" style={{ color: visual.color }}>{visual.icon}</span>
+                      <ModeIcon type={visual.iconType} className="h-5 w-5 shrink-0" style={{ color: visual.color }} />
                       <span className="min-w-0 flex-1 truncate text-sm font-bold">{getQuizText(opt, language)}</span>
                       <button onClick={() => onClearAnswer(q.id, opt.v)} className="text-lg leading-none text-black/45 transition hover:text-[#c0392b]" aria-label="remove">×</button>
                     </div>
@@ -1189,18 +1173,14 @@ function LoadingResultScreen({
     <div
       className="min-h-screen overflow-x-hidden antialiased"
       style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f6f2ea 48%, #f5f3ee 100%)",
-        color: "#0a0a0a",
+        backgroundColor: "var(--background)",
+        color: "var(--text-primary)",
         fontFamily: modeSans,
       }}
     >
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={() => {}} active="diagnosis" />
 
-      <main className="relative mx-auto grid min-h-[calc(100vh-82px)] max-w-[1920px] items-center gap-10 px-6 py-7 md:px-10 xl:grid-cols-[380px_minmax(0,1fr)] xl:px-12 2xl:px-16">
-        <div className="pointer-events-none absolute left-16 top-[22%] h-80 w-80 opacity-70" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.14) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-        <div className="pointer-events-none absolute right-12 top-24 h-[620px] w-[900px] opacity-25" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.12) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-
+      <main className="relative mx-auto grid min-h-[calc(100vh-82px)] max-w-[1248px] items-center gap-10 px-4 py-8 sm:px-6 md:px-8 xl:grid-cols-[340px_minmax(0,1fr)]">
         <section className="relative z-10 text-center xl:text-left">
           <div className="mb-9 flex justify-center xl:justify-center">
             <div className="relative grid h-40 w-40 place-items-center">
@@ -1236,7 +1216,7 @@ function LoadingResultScreen({
         </section>
 
         <section className="relative z-10">
-          <div className="relative rounded-2xl border border-black/5 bg-white/82 px-6 py-7 shadow-[0_24px_70px_rgba(10,10,10,0.10)] md:px-10 md:py-9">
+          <div className="content-card relative px-6 py-7 md:px-10 md:py-9">
             <div className="mb-8 flex items-center justify-between">
               <div className="text-sm font-bold tracking-[0.08em] text-[#c0392b] md:text-base">{copy.sideLabel}</div>
               <div className="font-mono text-sm font-bold text-black/60">
@@ -1249,7 +1229,7 @@ function LoadingResultScreen({
             <div
               key={`${loadingMangaIndex}-${rec.title}`}
               className="grid items-center gap-8 md:grid-cols-[340px_minmax(0,1fr)]"
-              style={{ animation: "loadingMangaPop 520ms ease-out both" }}
+              style={{ animation: "loadingMangaPop 180ms ease-out both" }}
             >
               <div className="flex justify-center">
                 <MangaCover title={rec.title} id={rec.id} author={rec.author} size="loading" />
@@ -1279,7 +1259,7 @@ function LoadingResultScreen({
             <button
               type="button"
               onClick={onPrevDiscovery}
-              className="absolute left-[-24px] top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-[#f2c7c2] bg-white text-2xl font-bold text-[#c0392b] shadow-[0_14px_34px_rgba(192,57,43,0.16)] transition hover:-translate-y-[52%] xl:grid"
+              className="absolute left-[-22px] top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--border)] bg-white text-xl font-bold text-[var(--accent)] shadow-[var(--shadow-small)] transition-colors hover:border-[var(--accent)] xl:grid"
               aria-label={language === "ja" ? "前の漫画" : "Previous manga"}
             >
               ←
@@ -1288,7 +1268,7 @@ function LoadingResultScreen({
             <button
               type="button"
               onClick={onNextDiscovery}
-              className="absolute right-[-24px] top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-[#f2c7c2] bg-white text-2xl font-bold text-[#c0392b] shadow-[0_14px_34px_rgba(192,57,43,0.16)] transition hover:-translate-y-[52%] xl:grid"
+              className="absolute right-[-22px] top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--border)] bg-white text-xl font-bold text-[var(--accent)] shadow-[var(--shadow-small)] transition-colors hover:border-[var(--accent)] xl:grid"
               aria-label={t.nextDiscovery}
             >
               →
@@ -1312,7 +1292,7 @@ function LoadingResultScreen({
             <div className="mt-8 flex justify-center">
               <button
                 onClick={onViewResults}
-                className="w-full max-w-[420px] rounded-md border border-black/70 bg-white px-10 py-4 text-base font-bold transition hover:border-[#c0392b] hover:text-[#c0392b]"
+                className="ui-button ui-button-primary w-full max-w-[420px]"
               >
                 {copy.viewResult} →
               </button>
@@ -1323,8 +1303,8 @@ function LoadingResultScreen({
 
       <style>{`
         @keyframes loadingMangaPop {
-          0% { opacity: 0; transform: translateY(14px) scale(0.96); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
+          0% { opacity: 0; transform: translateY(4px); }
+          100% { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </div>
@@ -1350,12 +1330,12 @@ function FreeTextScreen({
     placeholder: "例：鬱展開は苦手。伏線回収がある作品が読みたい。",
     common: "よく選ばれるこだわり",
     examples: [
-      { icon: "☂", label: "鬱展開は苦手" },
-      { icon: "♡", label: "報われる結末がいい" },
-      { icon: "♧", label: "頭脳戦が好き" },
-      { icon: "◇", label: "重すぎる展開は苦手" },
-      { icon: "♡", label: "恋愛少なめ" },
-      { icon: "▤", label: "完結済みがいい" },
+      { iconType: "search", label: "鬱展開は苦手" },
+      { iconType: "heart", label: "報われる結末がいい" },
+      { iconType: "target", label: "頭脳戦が好き" },
+      { iconType: "bookmark", label: "重すぎる展開は苦手" },
+      { iconType: "heart", label: "恋愛少なめ" },
+      { iconType: "book", label: "完結済みがいい" },
     ],
     back: "戻る",
     submit: "AIに診断してもらう",
@@ -1370,12 +1350,12 @@ function FreeTextScreen({
     placeholder: "e.g. I dislike depressing endings. I want a story with good payoff.",
     common: "Common preferences",
     examples: [
-      { icon: "☂", label: "No depressing plots" },
-      { icon: "♡", label: "Rewarding ending" },
-      { icon: "♧", label: "Mind games" },
-      { icon: "◇", label: "Not too heavy" },
-      { icon: "♡", label: "Less romance" },
-      { icon: "▤", label: "Completed series" },
+      { iconType: "search", label: "No depressing plots" },
+      { iconType: "heart", label: "Rewarding ending" },
+      { iconType: "target", label: "Mind games" },
+      { iconType: "bookmark", label: "Not too heavy" },
+      { iconType: "heart", label: "Less romance" },
+      { iconType: "book", label: "Completed series" },
     ],
     back: "Back",
     submit: "Ask AI",
@@ -1395,30 +1375,24 @@ function FreeTextScreen({
 
   return (
     <div
-      className="h-screen overflow-hidden antialiased"
+      className="min-h-screen overflow-x-hidden antialiased xl:h-screen xl:overflow-hidden"
       style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f7f2ea 48%, #f5f3ee 100%)",
-        color: "#0a0a0a",
+        backgroundColor: "var(--background)",
+        color: "var(--text-primary)",
         fontFamily: modeSans,
       }}
     >
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={() => {}} active="diagnosis" />
 
-      <main className="relative mx-auto flex h-[calc(100vh-82px)] max-w-[1920px] items-center justify-center overflow-hidden px-6 py-5 md:px-10 md:py-6 xl:px-12 2xl:px-16">
-        <div className="pointer-events-none absolute left-[6%] top-[27%] h-[520px] w-[360px] opacity-65" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.14) 1.25px, transparent 1.25px)", backgroundSize: "18px 18px" }} />
-        <div className="pointer-events-none absolute right-[7%] top-[25%] h-[520px] w-[360px] opacity-65" style={{ backgroundImage: "radial-gradient(circle, rgba(192,57,43,0.14) 1.25px, transparent 1.25px)", backgroundSize: "18px 18px" }} />
-        <div className="pointer-events-none absolute bottom-[14%] left-[5%] hidden h-48 w-56 rounded-[28px] border-2 border-[#e9afa8]/45 opacity-55 rotate-[-22deg] md:block" />
-        <div className="pointer-events-none absolute bottom-[12%] right-[5%] hidden h-44 w-64 border-2 border-[#e9afa8]/45 opacity-55 rotate-[11deg] md:block" />
-
-        <section className="relative z-10 w-full max-w-[1030px] rounded-[18px] border border-black/10 bg-[#fffdf9]/90 shadow-[0_28px_90px_rgba(10,10,10,0.13)]">
+      <main className="relative mx-auto flex min-h-[calc(100vh-82px)] max-w-[1120px] items-center justify-center px-4 py-8 sm:px-6 md:px-8 xl:h-[calc(100vh-82px)] xl:min-h-0">
+        <section className="content-card relative z-10 w-full">
           <div className="px-7 pb-5 pt-7 md:px-16 md:pb-6 md:pt-8">
             <div className="flex items-start justify-between gap-8">
               <div className="min-w-0 flex-1">
-                <span className="inline-flex rounded-md border border-[#e0554a] px-4 py-2 text-sm font-bold text-[#c0392b]">
+                <span className="inline-flex rounded-md border border-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent)]">
                   {copy.badge}
                 </span>
-                <h1 className="mt-5 whitespace-nowrap text-[30px] font-medium leading-tight sm:text-4xl md:text-[42px] xl:text-[46px]" style={{ fontFamily: modeSerif }}>
+                <h1 className="mt-5 text-[30px] font-bold leading-tight sm:text-4xl md:whitespace-nowrap md:text-[42px] xl:text-[46px]" style={{ fontFamily: modeSerif }}>
                   {copy.titleBefore}
                   <span className="text-[#c0392b]">{copy.titleAccent}</span>
                   {copy.titleAfter}
@@ -1427,14 +1401,6 @@ function FreeTextScreen({
                 <p className="mt-2 text-base leading-7 text-black/70">{copy.subDesc}</p>
               </div>
 
-              <div className="relative hidden h-32 w-48 shrink-0 text-[#e8aaa3] md:block" aria-hidden="true">
-                <svg viewBox="0 0 220 150" className="h-full w-full" fill="none">
-                  <path d="M72 22h82a12 12 0 0 1 12 12v92a12 12 0 0 1-12 12H72a12 12 0 0 1-12-12V34a12 12 0 0 1 12-12Z" stroke="currentColor" strokeWidth="5" />
-                  <path d="M88 52h48M88 76h44M88 100h34" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                  <path d="m160 116 34-34 17 17-34 34-24 7 7-24Z" fill="currentColor" opacity="0.92" />
-                  <path d="M192 18 200 36 218 44 200 52 192 70 184 52 166 44 184 36l8-18ZM40 98l6 14 14 6-14 6-6 14-6-14-14-6 14-6 6-14Z" fill="currentColor" opacity="0.75" />
-                </svg>
-              </div>
             </div>
 
             <div className="relative mt-7">
@@ -1452,8 +1418,8 @@ function FreeTextScreen({
             </div>
 
             <div className="mt-6">
-              <h2 className="mb-4 flex items-center gap-3 text-lg font-extrabold">
-                <span className="text-[#c0392b]">✧</span>
+              <h2 className="mb-4 flex items-center gap-3 text-lg font-bold">
+                <ModeIcon type="sparkles" className="h-5 w-5 text-[var(--accent)]" />
                 {copy.common}
               </h2>
               <div className="grid gap-3 md:grid-cols-3">
@@ -1462,9 +1428,9 @@ function FreeTextScreen({
                     key={example.label}
                     type="button"
                     onClick={() => applyExample(example.label)}
-                    className="flex min-h-[50px] items-center gap-4 rounded-full border border-[#efb1aa] bg-white/35 px-6 text-left text-sm font-medium transition hover:-translate-y-0.5 hover:border-[#c0392b] hover:bg-white md:text-base"
+                    className="flex min-h-[50px] items-center gap-3 rounded-[var(--radius-small)] border border-[var(--border)] bg-[var(--surface)] px-5 text-left text-sm font-medium transition-colors hover:border-[var(--accent)] md:text-base"
                   >
-                    <span className="w-5 text-xl text-[#e13f36]">{example.icon}</span>
+                    <ModeIcon type={example.iconType} className="h-5 w-5 shrink-0 text-[var(--accent)]" />
                     <span>{example.label}</span>
                   </button>
                 ))}
@@ -1477,14 +1443,14 @@ function FreeTextScreen({
               <button
                 type="button"
                 onClick={onBack}
-                className="h-[56px] rounded-md border border-black/60 bg-white/40 text-base font-bold transition hover:border-[#c0392b] hover:text-[#c0392b]"
+                className="ui-button ui-button-secondary h-[56px]"
               >
                 ←　{copy.back}
               </button>
               <button
                 type="button"
                 onClick={onSubmit}
-                className="h-[56px] rounded-md bg-[#c7352d] text-base font-extrabold text-white shadow-[0_16px_35px_rgba(192,57,43,0.22)] transition hover:-translate-y-0.5 hover:bg-[#b92f28]"
+                className="ui-button ui-button-primary h-[56px] text-base"
               >
                 {copy.submit}　→
               </button>

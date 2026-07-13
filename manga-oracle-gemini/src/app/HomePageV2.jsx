@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import MangaCover from "./MangaCover";
 import { trackEvent } from "./analytics";
 import SiteHeader from "../components/SiteHeader";
+import { ArrowRightIcon, CheckIcon, ClockIcon, DiagnosisIcon, SparklesIcon } from "../components/UiIcons";
+import { PageContainer, PrimaryButton, SecondaryButton, SectionHeader, TextLink } from "../components/UiPrimitives";
 
 const homeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const homeSerif = "'Noto Serif JP', 'Cormorant Garamond', serif";
@@ -94,26 +96,16 @@ const themeCards = [
   { href: "/adult", title: "18歳以上向け", tone: "from-[#1f1b1b] to-[#7f1d1d]", iconSrc: "/icons/manga/white/adult.svg" },
 ];
 
-function LogoMark() {
-  return (
-    <svg className="h-12 w-12 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 4 41 14v20L24 44 7 34V14L24 4Z" stroke="#0a0a0a" strokeWidth="4" strokeLinejoin="round" />
-      <path d="M14 18.5c4.1 0 7 .9 10 3.3 3-2.4 5.9-3.3 10-3.3v12.7c-4.1 0-7 .9-10 3.3-3-2.4-5.9-3.3-10-3.3V18.5Z" fill="#0a0a0a" />
-      <path d="M24 21.8v12.7" stroke="#f5f3ee" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function HomeBadge({ iconSrc, children, size = "feature", inverted = false }) {
-  const sizeClass = size === "lg" ? "h-20 w-20" : size === "explore" ? "h-16 w-16" : "h-[72px] w-[72px]";
-  const imageClass = size === "lg" ? "h-14 w-14" : size === "explore" ? "h-11 w-11" : "h-12 w-12";
+  const sizeClass = size === "lg" ? "h-16 w-16" : size === "explore" ? "h-12 w-12" : "h-14 w-14";
+  const imageClass = size === "lg" ? "h-11 w-11" : size === "explore" ? "h-8 w-8" : "h-9 w-9";
   return (
     <div
       className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full border`}
       style={{
-        borderColor: inverted ? "#f3c8c2" : "#f3c8c2",
-        backgroundColor: inverted ? "#fffdf9" : "#fff1ef",
-        color: "#c0392b",
+        borderColor: "rgba(166,61,64,0.16)",
+        backgroundColor: inverted ? "#fff" : "rgba(166,61,64,0.06)",
+        color: "var(--accent)",
       }}
     >
       {iconSrc ? <img src={iconSrc} alt="" className={`${imageClass} block object-contain object-center`} /> : children}
@@ -121,108 +113,8 @@ function HomeBadge({ iconSrc, children, size = "feature", inverted = false }) {
   );
 }
 
-function SearchGlyph() {
-  return (
-    <span className="relative block h-5 w-5" aria-hidden="true">
-      <span className="absolute left-0 top-0 h-4 w-4 rounded-full border-2 border-current" />
-      <span className="absolute bottom-0 right-0 h-2.5 w-0.5 rotate-[-45deg] rounded-full bg-current" />
-    </span>
-  );
-}
-
-function UserGlyph() {
-  return (
-    <span className="relative block h-5 w-5" aria-hidden="true">
-      <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-current" />
-      <span className="absolute bottom-0 left-1/2 h-2.5 w-4 -translate-x-1/2 rounded-t-full border-2 border-current border-b-0" />
-    </span>
-  );
-}
-
 export function MangaMatchHeader({ language, setLanguage, onStartQuiz, active = "home" }) {
   return <SiteHeader active={active} language={language} setLanguage={setLanguage} onStartQuiz={onStartQuiz} />;
-
-  const navItems = [
-    { label: "ホーム", href: "/", active: true },
-    { label: "診断する", action: onStartQuiz },
-    { label: "漫画を探す", href: "/manga" },
-    { label: "テーマから探す", href: "/themes" },
-    { label: "ランキング", href: "/trending-manga" },
-    { label: "保存リスト", href: "/watchlist" },
-    { label: "好みプロフィール", href: "/profile" },
-  ];
-
-  const resolvedNavItems = navItems.map((item, index) => ({
-    ...item,
-    active: index === 0 ? active === "home" : index === 1 ? active === "diagnosis" : Boolean(item.active),
-  }));
-
-  return (
-    <header
-      className="sticky top-0 z-40 border-b"
-      style={{ borderColor: "rgba(10,10,10,0.1)", backgroundColor: "rgba(245,243,238,0.92)", backdropFilter: "blur(18px)" }}
-    >
-      <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 py-2 md:px-8">
-        <a href="/" className="flex min-w-0 items-center gap-3">
-          <LogoMark />
-          <div className="min-w-0">
-            <div className="whitespace-nowrap text-base font-extrabold tracking-[0.01em] md:text-xl" style={{ fontFamily: homeSans }}>マンガマッチ診断</div>
-            <div className="hidden text-[11px] font-semibold md:block" style={{ color: "#555", fontFamily: homeSans }}>あなたにぴったりの漫画が見つかる</div>
-          </div>
-        </a>
-        <nav className="hidden flex-1 items-center justify-center gap-5 text-sm font-bold lg:flex" style={{ fontFamily: homeSans }}>
-          {resolvedNavItems.map((item) => {
-            const className = `relative pb-2 transition-colors hover:text-[#c0392b] ${item.active ? "text-[#c0392b]" : ""}`;
-            const underline = item.active ? <span className="absolute bottom-0 left-0 h-[3px] w-full rounded-full bg-[#c0392b]" /> : null;
-            if (item.action) {
-              return (
-                <button key={item.label} type="button" onClick={item.action} className={className}>
-                  {item.label}
-                  {underline}
-                </button>
-              );
-            }
-            return (
-              <a key={item.label} href={item.href} className={className}>
-                {item.label}
-                {underline}
-              </a>
-            );
-          })}
-        </nav>
-        <div className="flex shrink-0 items-start gap-3">
-          <a href="/manga" className="group flex flex-col items-center gap-1 text-[#0a0a0a]" aria-label="検索">
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white/60 transition-colors group-hover:border-[#c0392b]/30 group-hover:text-[#c0392b]">
-              <SearchGlyph />
-            </span>
-            <span className="hidden text-[11px] font-semibold md:block">検索</span>
-          </a>
-          <a href="/profile" className="group flex flex-col items-center gap-1 text-[#0a0a0a]" aria-label="マイページ">
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white/60 transition-colors group-hover:border-[#c0392b]/30 group-hover:text-[#c0392b]">
-              <UserGlyph />
-            </span>
-            <span className="hidden text-[11px] font-semibold md:block">マイページ</span>
-          </a>
-          <div className="hidden gap-1 pt-1 md:flex" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            <button
-              onClick={() => setLanguage("ja")}
-              className="px-2 py-1 text-[10px]"
-              style={{ border: "1px solid #0a0a0a", backgroundColor: language === "ja" ? "#0a0a0a" : "transparent", color: language === "ja" ? "#f5f3ee" : "#0a0a0a" }}
-            >
-              JA
-            </button>
-            <button
-              onClick={() => setLanguage("en")}
-              className="px-2 py-1 text-[10px]"
-              style={{ border: "1px solid #0a0a0a", backgroundColor: language === "en" ? "#0a0a0a" : "transparent", color: language === "en" ? "#f5f3ee" : "#0a0a0a" }}
-            >
-              EN
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
 }
 
 function HeroVisual() {
@@ -237,13 +129,10 @@ function HeroVisual() {
   }, []);
 
   return (
-    <div
-      className="relative h-[320px] w-full overflow-visible px-1 py-4 sm:h-[360px] md:ml-10 md:mr-0 md:h-[300px] md:px-0 md:py-0 xl:ml-12 xl:mr-0"
-    >
-      <div className="pointer-events-none absolute inset-y-0 left-[-5%] w-[22%] bg-gradient-to-r from-[#fffdf9] via-[#fffdf9]/75 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-[-12%] w-[28%] bg-gradient-to-l from-[#fffdf9]/40 to-transparent" />
-      <div className="pointer-events-none absolute bottom-0 left-[4%] right-[-2%] h-32 bg-[radial-gradient(ellipse_at_center,rgba(10,10,10,0.17),transparent_64%)] blur-2xl" />
-      <div className="relative h-full w-full overflow-visible">
+    <div className="relative mx-auto h-[330px] w-full max-w-[600px] overflow-hidden sm:h-[390px] lg:h-[500px] lg:overflow-visible">
+      <div className="absolute inset-6 rounded-[20px] border border-[var(--border)] bg-[#efeae3]" />
+      <div className="absolute inset-x-[8%] bottom-[4%] h-20 rounded-full bg-black/10 blur-3xl" />
+      <div className="relative h-full w-full">
         {heroMangaSets.map((set, setIndex) => (
           <div
             key={setIndex}
@@ -256,7 +145,7 @@ function HeroVisual() {
                 <a
                   key={manga.id}
                   href={`/manga/${manga.id}`}
-                  className={`absolute block overflow-hidden rounded-[6px] shadow-[0_24px_60px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1 ${layout.className}`}
+                  className={`absolute block overflow-hidden rounded-[8px] border border-white/70 bg-white shadow-[0_12px_36px_rgba(25,24,23,0.16)] transition-transform duration-200 hover:-translate-y-0.5 ${layout.className}`}
                   aria-label={`${manga.title} の作品ページへ`}
                 >
                   <MangaCover title={manga.title} id={manga.id} author={manga.author} size={layout.size} />
@@ -272,164 +161,141 @@ function HeroVisual() {
 
 function FeatureCard({ feature }) {
   return (
-    <div className="rounded-[8px] border border-black/10 bg-white/80 p-3 shadow-[0_10px_24px_rgba(10,10,10,0.07)]">
-      <div className="mb-2 flex items-center gap-3">
+    <div className="flex gap-4 border-t border-[var(--border)] py-5">
+      <div className="shrink-0">
         <HomeBadge iconSrc={feature.iconSrc} />
-        <h3 className="text-base font-bold">{feature.title}</h3>
       </div>
-      <p className="text-[11px] leading-5" style={{ color: "#333" }}>{feature.text}</p>
+      <div>
+        <h3 className="mb-1 text-base font-semibold">{feature.title}</h3>
+        <p className="mb-0 text-sm leading-6 text-[var(--text-secondary)]">{feature.text}</p>
+      </div>
     </div>
   );
 }
 
-function ProfileCta({ onStartQuiz }) {
+function ProfileCta() {
   return (
-    <aside className="relative overflow-hidden rounded-[10px] border border-[#c0392b]/45 bg-[#fff6f2] p-4 shadow-[0_12px_30px_rgba(192,57,43,0.1)] md:flex md:items-center md:gap-4 md:p-3">
-      <div className="relative mb-3 inline-block md:mb-0 md:scale-90">
+    <aside className="flex h-full flex-col justify-between gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 md:flex-row md:items-center">
+      <div className="flex items-start gap-4">
         <HomeBadge iconSrc="/icons/manga/red/profile.svg" size="lg" inverted />
+        <div className="min-w-0">
+          <h2 className="mb-2 text-lg font-semibold">もっと細かく探したい方へ</h2>
+          <p className="mb-0 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+            好みプロフィールを設定すると、漫画一覧をあなたとの相性順で表示できます。
+          </p>
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <h2 className="mb-1 text-lg font-bold">もっと細かく探したい方へ</h2>
-        <p className="mb-3 hidden text-xs leading-5 xl:block" style={{ color: "#333" }}>
-          好みプロフィールを設定すると、漫画一覧をあなたとの相性順で表示できます。
-        </p>
-        <a
-          href="/profile"
-          className="block w-full rounded-[6px] bg-[#c0392b] px-4 py-2.5 text-center text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
-        >
-          好みプロフィールを設定する →
-        </a>
-      </div>
+      <SecondaryButton as="a" href="/profile" className="shrink-0">好みを設定する<ArrowRightIcon className="h-4 w-4" /></SecondaryButton>
     </aside>
   );
 }
 
 export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
   return (
-    <div
-      className="min-h-screen overflow-x-hidden antialiased md:h-screen md:overflow-hidden"
-      style={{
-        backgroundColor: "#f6f2ea",
-        backgroundImage: "linear-gradient(180deg, #fffdf9 0%, #f6f2ea 34%, #f5f3ee 100%)",
-        color: "#0a0a0a",
-        fontFamily: homeSans,
-      }}
-    >
+    <div className="min-h-screen overflow-x-hidden bg-[var(--background)] text-[var(--text-primary)]">
       <MangaMatchHeader language={language} setLanguage={setLanguage} onStartQuiz={onStartQuiz} active="home" />
 
-      <main className="md:h-[calc(100vh-60px)] md:overflow-hidden">
-        <section className="relative overflow-hidden border-b border-black/10 md:h-[37vh] md:min-h-[350px] md:max-h-[400px]">
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#fffdf9_0%,#fffdf9_42%,rgba(255,253,249,0.88)_58%,#fffdf9_100%)]" />
-          <div
-            className="pointer-events-none absolute bottom-0 right-0 top-0 hidden w-[70%] md:block"
-            style={{
-              backgroundImage: "linear-gradient(90deg, #fffdf9 0%, rgba(255,253,249,0.62) 10%, rgba(255,253,249,0) 24%), radial-gradient(circle, rgba(190,30,30,0.13) 1.1px, transparent 1.2px)",
-              backgroundPosition: "0 0, 0 0",
-              backgroundSize: "100% 100%, 18px 18px",
-            }}
-          />
-          <div className="relative mx-auto grid h-full max-w-[1920px] items-center gap-2 px-6 pb-7 pt-7 md:grid-cols-[0.32fr_0.68fr] md:px-7 md:pb-4 md:pt-4 xl:px-8 2xl:px-10">
-            <div className="flex flex-col justify-center">
-              <div className="mb-2 text-sm font-extrabold tracking-[0.02em] text-[#c0392b]" style={{ fontFamily: homeSans }}>AIがあなたの好みを分析</div>
-              <h1 className="mb-3 text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: homeSerif, fontWeight: 700 }}>
-                <span className="block whitespace-nowrap">
-                  あなたに<span className="text-[#c0392b]">本当に合う</span>
-                </span>
-                <span className="block whitespace-nowrap">
-                  漫画を、見つけよう。
-                </span>
+      <main>
+        <section className="border-b border-[var(--border)] bg-[var(--surface)]">
+          <PageContainer className="grid min-h-[590px] items-center gap-8 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:py-12">
+            <div className="max-w-[600px]">
+              <p className="page-eyebrow">MANGA MATCH DIAGNOSIS</p>
+              <h1 className="mb-6 font-serif text-[2.7rem] font-bold leading-[1.25] sm:text-6xl lg:text-[4.15rem]" style={{ fontFamily: homeSerif }}>
+                次に読む漫画を、<br /><span className="text-[var(--accent)]">3分で見つけよう</span>
               </h1>
-              <p className="mb-4 max-w-2xl text-base font-medium leading-7 md:text-[14px] xl:text-[15px]" style={{ color: "#222", fontFamily: homeSans }}>
-                いくつかの質問に答えるだけで、あなたの好みに近い漫画をAIが探します。データベースだけでなく、必要に応じてAI検索も使って候補を広げます。
+              <p className="mb-7 max-w-xl text-[15px] leading-8 text-[var(--text-secondary)]">
+                いくつかの質問から読みたい気分や苦手な展開を整理し、あなたに合いそうな漫画を提案します。作品名が決まっていなくても大丈夫です。
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={onStartQuiz}
-                  className="rounded-[6px] bg-[#c0392b] px-8 py-3 text-center text-sm font-bold text-white shadow-[0_10px_20px_rgba(192,57,43,0.18)] transition-transform hover:-translate-y-0.5"
-                >
-                  診断を始める →
-                </button>
-                <a
-                  href="/manga"
-                  className="rounded-[6px] border border-black/25 bg-white/70 px-8 py-3 text-center text-sm font-bold transition-transform hover:-translate-y-0.5"
-                >
-                  漫画を探す →
-                </a>
+                <PrimaryButton type="button" onClick={onStartQuiz} className="sm:min-w-[180px]">
+                  無料で診断する<ArrowRightIcon className="h-4 w-4" />
+                </PrimaryButton>
+                <SecondaryButton as="a" href="/manga" className="sm:min-w-[160px]">
+                  漫画から探す<ArrowRightIcon className="h-4 w-4" />
+                </SecondaryButton>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[var(--text-secondary)]">
+                {["登録不要", "無料", "約3分"].map((item) => <span key={item} className="inline-flex items-center gap-1.5"><CheckIcon className="h-4 w-4 text-[var(--accent)]" />{item}</span>)}
               </div>
             </div>
             <HeroVisual />
-          </div>
+          </PageContainer>
         </section>
 
-        <section className="mx-auto max-w-[1920px] px-6 py-1 md:mt-2 md:px-7 xl:px-8 2xl:px-10">
-          <h2 className="mb-2 text-lg font-bold">マンガマッチ診断の特徴</h2>
-          <div className="grid gap-4 md:grid-cols-4">
+        <PageContainer as="section" className="py-16">
+          <SectionHeader title="マンガマッチ診断でできること" description="探し方に迷ったときも、すでに好みが決まっているときも使えます。" />
+          <div className="grid gap-x-8 md:grid-cols-2">
             {featureCards.map((feature) => (
               <FeatureCard key={feature.title} feature={feature} />
             ))}
           </div>
-        </section>
+        </PageContainer>
 
-        <section className="mx-auto grid max-w-[1920px] gap-3 px-6 py-1 md:grid-cols-[1fr_0.42fr] md:px-7 xl:px-8 2xl:px-10">
-          <div>
-            <h2 className="mb-2 text-lg font-bold">人気の探し方</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        <section className="border-y border-[var(--border)] bg-[var(--surface-subtle)] py-16">
+          <PageContainer>
+            <SectionHeader title="人気の探し方" description="読みたい気分や条件から、気軽に候補を眺められます。" action={<TextLink href="/themes">テーマをすべて見る</TextLink>} />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {exploreCards.map((card) => (
                 <a
                   key={card.title}
                   href={card.href}
-                  className="rounded-[8px] border border-black/10 bg-white/55 p-2.5 shadow-[0_8px_18px_rgba(10,10,10,0.04)] transition-transform hover:-translate-y-1"
+                  className="group flex min-h-[122px] items-center gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.38)]"
                 >
-                  <div className="mb-2">
-                    <HomeBadge iconSrc={card.iconSrc} size="explore" />
+                  <HomeBadge iconSrc={card.iconSrc} size="explore" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="mb-1 text-sm font-semibold">{card.title}</h3>
+                    <p className="mb-0 text-xs leading-5 text-[var(--text-secondary)]">{card.text}</p>
                   </div>
-                  <h3 className="mb-1 text-sm font-bold">{card.title}</h3>
-                  <p className="text-[10px] leading-4" style={{ color: "#444" }}>{card.text}</p>
+                  <ArrowRightIcon className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-colors group-hover:text-[var(--accent)]" />
                 </a>
               ))}
             </div>
-          </div>
-          <ProfileCta onStartQuiz={onStartQuiz} />
+          </PageContainer>
         </section>
 
-        <section className="mx-auto max-w-[1920px] px-6 py-1 md:-mt-1 md:px-7 xl:px-8 2xl:px-10">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold">おすすめテーマから探す</h2>
-            <a
-              href="/adult"
-              className="shrink-0 rounded-full border border-[#c0392b]/25 bg-white/70 px-4 py-1.5 text-xs font-extrabold text-[#c0392b] shadow-[0_6px_16px_rgba(192,57,43,0.08)] transition-colors hover:bg-[#fff4f1]"
-            >
-              18歳以上向けはこちら →
-            </a>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {themeCards.map((theme) => (
-              <a
-                key={theme.title}
-                href={theme.href}
-                onClick={() => trackEvent("theme_article_click", { theme_slug: theme.href.replace("/", ""), theme_title: theme.title })}
-                className={`relative min-h-[78px] min-w-[230px] overflow-hidden rounded-[8px] bg-gradient-to-br ${theme.tone} p-3 text-white shadow-[0_10px_22px_rgba(10,10,10,0.12)] transition-transform hover:-translate-y-1`}
-              >
-                <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "14px 14px" }} />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.42),transparent_32%),linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.38))]" />
-                <div className="relative flex h-full items-end gap-3 pr-10">
-                  <img src={theme.iconSrc} alt="" className="h-8 w-8 shrink-0 object-contain object-center drop-shadow" />
-                  <h3 className="text-base font-bold leading-7 drop-shadow">{theme.title}</h3>
-                  <span className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full bg-white text-[#0a0a0a] shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
-                    <span className="text-lg leading-none">→</span>
+        <PageContainer as="section" className="py-16">
+          <SectionHeader title="おすすめテーマから探す" description="気になるテーマを選ぶと、編集部おすすめの作品をまとめて見られます。" />
+          <div className="flex gap-3 overflow-x-auto pb-3">
+              {themeCards.map((theme) => (
+                <a
+                  key={theme.title}
+                  href={theme.href}
+                  onClick={() => trackEvent("theme_article_click", { theme_slug: theme.href.replace("/", ""), theme_title: theme.title })}
+                  className="group flex min-h-[112px] min-w-[220px] items-center gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.38)]"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--text-primary)]">
+                    <img src={theme.iconSrc} alt="" className="h-6 w-6 object-contain" />
                   </span>
-                </div>
-              </a>
-            ))}
+                  <h3 className="min-w-0 flex-1 text-sm font-semibold leading-6">{theme.title}</h3>
+                  <ArrowRightIcon className="h-4 w-4 shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--accent)]" />
+                </a>
+              ))}
           </div>
-        </section>
+        </PageContainer>
 
-        <section className="mx-auto hidden max-w-[1920px] px-6 pb-2 pt-1 md:px-7 xl:px-8 2xl:px-10">
-          <div className="rounded-[8px] border border-black/10 bg-white/45 px-5 py-2 text-center text-xs leading-6" style={{ color: "#333" }}>
-            あなたの「好き」や「気になる」を大切に、マンガマッチ診断が新しい漫画との出会いをお手伝いします。
+        <PageContainer as="section" className="grid gap-8 pb-16 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <SectionHeader title="診断はかんたん3ステップ" />
+            <div className="grid gap-6 sm:grid-cols-3">
+              {[
+                { icon: <DiagnosisIcon />, n: "01", title: "診断を選ぶ", text: "手軽なシンプル診断か、詳しいこだわり診断を選びます。" },
+                { icon: <ClockIcon />, n: "02", title: "質問に答える", text: "気分や好み、避けたい要素を選びます。" },
+                { icon: <SparklesIcon />, n: "03", title: "候補を見る", text: "相性とあらすじを見ながら、次の一冊を探せます。" },
+              ].map((step) => (
+                <div key={step.n} className="border-t border-[var(--border)] pt-5">
+                  <div className="mb-3 flex items-center justify-between text-[var(--accent)]"><span className="grid h-10 w-10 place-items-center rounded-full bg-[rgba(166,61,64,0.07)]">{step.icon}</span><span className="text-xs font-semibold">{step.n}</span></div>
+                  <h3 className="mb-2 font-semibold">{step.title}</h3>
+                  <p className="mb-0 text-sm leading-6 text-[var(--text-secondary)]">{step.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </section>
+          <ProfileCta />
+        </PageContainer>
+
+        <footer className="border-t border-[var(--border)] py-8 text-center text-xs leading-6 text-[var(--text-secondary)]">
+          <PageContainer>あなたの「好き」や「気になる」を大切に、新しい漫画との出会いをお手伝いします。</PageContainer>
+        </footer>
       </main>
     </div>
   );

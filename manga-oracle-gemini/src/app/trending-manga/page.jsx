@@ -1354,7 +1354,7 @@ function Header() {
 
 function TrendPill({ children }) {
   return (
-    <span className="rounded-full border border-black/10 bg-white/70 px-2 py-1 text-[10px] font-semibold leading-none text-black/68">
+    <span className="ui-tag">
       {children}
     </span>
   );
@@ -1362,7 +1362,7 @@ function TrendPill({ children }) {
 
 function RedPill({ children, active = false }) {
   return (
-    <span className={`inline-flex items-center justify-center rounded-[6px] border px-5 py-3 text-sm font-extrabold transition-colors ${active ? "border-[#c0392b] bg-[#c0392b] text-white" : "border-[#c0392b]/35 bg-white/80 text-[#0a0a0a]"}`}>
+    <span className={`inline-flex min-h-10 items-center justify-center rounded-[8px] border px-4 py-2 text-sm font-semibold ${active ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-[var(--border)] bg-white text-[var(--text-primary)]"}`}>
       {children}
     </span>
   );
@@ -1371,7 +1371,7 @@ function RedPill({ children, active = false }) {
 function CoverBox({ item, size = "medium", className = "" }) {
   const cover = getMangaCoverForItem(item);
   return (
-    <div className={`relative overflow-hidden rounded-[6px] bg-[#ebe7de] shadow-[0_8px_20px_rgba(10,10,10,0.10)] ${className}`}>
+    <div className={`relative overflow-hidden rounded-[8px] bg-[var(--surface-subtle)] ${className}`}>
       <MangaCover title={item.title} mangaId={item.id} author={item.author} coverImageUrl={cover?.coverImageUrl} coverImageSource={cover?.coverImageSource} verified={cover?.coverImageVerified} size={size} />
     </div>
   );
@@ -1423,10 +1423,10 @@ function SectionTitle({ number, title, lead, action = true }) {
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
         <div className="mb-1 flex items-center gap-3">
-          <span className="text-2xl font-black text-[#c0392b]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{number}</span>
-          <h2 className="text-xl font-black tracking-tight md:text-2xl">{title}</h2>
+          <span className="text-xl font-semibold text-[var(--accent)]">{number}</span>
+          <h2 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h2>
         </div>
-        {lead ? <p className="text-sm font-medium leading-7 text-black/62">{lead}</p> : null}
+        {lead ? <p className="text-sm leading-7 text-[var(--text-secondary)]">{lead}</p> : null}
       </div>
       {action ? <a href="/manga" className="shrink-0 text-sm font-bold hover:text-[#c0392b]">もっと見る →</a> : null}
     </div>
@@ -1435,20 +1435,20 @@ function SectionTitle({ number, title, lead, action = true }) {
 
 function FeatureCard({ item, section, index }) {
   return (
-    <article id={`rank-${index + 1}`} className="relative flex min-h-full flex-col rounded-[8px] border border-black/10 bg-white p-3 shadow-[0_10px_26px_rgba(10,10,10,0.05)]">
-      <span className="absolute left-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-[4px] bg-[#c0392b] text-lg font-black text-white" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{index + 1}</span>
-      <span className="absolute right-2 top-2 z-10 rounded-[4px] bg-[#175aa6] px-2 py-1 text-[10px] font-bold text-white">{item.tags?.includes("アニメ化") ? "アニメ化" : "SNSで話題"}</span>
+    <article id={`rank-${index + 1}`} className="relative flex min-h-full flex-col rounded-[12px] border border-[var(--border)] bg-white p-4 shadow-[var(--shadow-sm)]">
+      <span className="absolute left-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-[8px] bg-[var(--accent)] text-base font-semibold text-white">{index + 1}</span>
+      <span className="absolute right-2 top-2 z-10 rounded-[8px] bg-[var(--text-primary)] px-2 py-1 text-[10px] font-semibold text-white">{item.tags?.includes("アニメ化") ? "アニメ化" : "SNSで話題"}</span>
       <div className="mx-auto mb-3 pt-1">
         <CoverBox item={item} size="large" />
       </div>
-      <h3 className="mb-1 text-lg font-black leading-tight">{item.title}</h3>
-      <p className="mb-3 text-[11px] font-semibold leading-5 text-black/55">{item.author}</p>
+      <h3 className="mb-1 text-lg font-semibold leading-tight">{item.title}</h3>
+      <p className="mb-3 text-[11px] font-medium leading-5 text-[var(--text-secondary)]">{item.author}</p>
       <div className="mb-3 flex flex-wrap gap-1">
         {getTags(section, item).slice(0, 3).map((tag) => <TrendPill key={tag}>{tag}</TrendPill>)}
       </div>
-      <p className="mb-4 line-clamp-3 text-sm font-medium leading-7 text-black/70">{getSynopsis(item)}</p>
-      <TrackedArticleLink href={mangaHref(item)} label={`${item.title} 詳しく見る`} sourcePath="/trending-manga" className="mt-auto inline-flex w-fit items-center gap-2 rounded-[6px] border border-black/18 bg-white px-4 py-2 text-sm font-bold transition-colors hover:border-[#c0392b]/45 hover:text-[#c0392b]">
-        詳しく見る <span>→</span>
+      <p className="mb-4 line-clamp-3 text-sm leading-7 text-[var(--text-secondary)]">{getSynopsis(item)}</p>
+      <TrackedArticleLink href={mangaHref(item)} label={`${item.title} 詳しく見る`} sourcePath="/trending-manga" className="mt-auto inline-flex w-fit items-center gap-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]">
+        作品を見る <span>→</span>
       </TrackedArticleLink>
     </article>
   );
@@ -1476,7 +1476,7 @@ function ListItemRow({ item, section, index }) {
 
 function CompactRankingPanel({ section, number, title }) {
   return (
-    <section className="rounded-[10px] border border-black/10 bg-white p-5 shadow-[0_10px_28px_rgba(10,10,10,0.045)]">
+    <section className="rounded-[12px] border border-[var(--border)] bg-white p-5">
       <SectionTitle number={number} title={title || section.heading} lead={section.lead} />
       <div>
         {section.items.slice(0, 5).map((item, index) => (
@@ -1489,7 +1489,7 @@ function CompactRankingPanel({ section, number, title }) {
 
 function StripPanel({ section, number, title }) {
   return (
-    <section className="rounded-[10px] border border-black/10 bg-white p-5 shadow-[0_10px_28px_rgba(10,10,10,0.045)]">
+    <section className="rounded-[12px] border border-[var(--border)] bg-white p-5">
       <SectionTitle number={number} title={title || section.heading} lead={section.lead} />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {section.items.slice(0, 5).map((item, index) => (
@@ -1505,7 +1505,7 @@ function StripPanel({ section, number, title }) {
 
 function CtaPanel() {
   return (
-    <section className="mx-auto mt-10 flex max-w-[1920px] flex-col items-center gap-5 rounded-[12px] border border-[#c0392b]/18 bg-white/72 p-8 text-center shadow-[0_18px_50px_rgba(192,57,43,0.08)] md:flex-row md:justify-center md:text-left">
+    <section className="mx-auto mt-10 flex flex-col items-center gap-5 rounded-[12px] border border-[var(--border)] bg-white p-8 text-center md:flex-row md:justify-center md:text-left">
       <svg className="h-20 w-28 shrink-0 text-[#c0392b]/28" viewBox="0 0 180 120" fill="none" aria-hidden="true">
         <path d="M30 30c24 0 42 6 60 20 18-14 36-20 60-20v58c-24 0-42 6-60 20-18-14-36-20-60-20V30Z" stroke="currentColor" strokeWidth="4" />
         <path d="M90 50v58M46 48c12 2 22 6 34 14M134 48c-12 2-22 6-34 14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -1579,7 +1579,7 @@ export default function TrendingMangaPage() {
   const growingSection = displaySections.find((section) => section.id === "next-break-2026") || displaySections[4];
 
   return (
-    <main className="min-h-screen bg-[#f5f3ee] text-[#0a0a0a]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <JsonLd data={itemListJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={faqJsonLd} />
@@ -1592,8 +1592,8 @@ export default function TrendingMangaPage() {
         </div>
         <section className="pb-8">
           <div className="flex max-w-3xl flex-col justify-center">
-            <h1 className="text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: "'Noto Serif JP', serif" }}>今話題の漫画を探す</h1>
-            <p className="mt-3 max-w-2xl text-base font-medium leading-7 text-black/72 md:text-[15px]">
+            <h1 className="page-title" style={{ fontFamily: "'Noto Serif JP', serif" }}>今話題の漫画を探す</h1>
+            <p className="page-description">
               漫画アプリ、SNS、アニメ化、新刊・映像化をきっかけに、今読まれている注目作をまとめました。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -1606,11 +1606,16 @@ export default function TrendingMangaPage() {
           </div>
         </section>
 
-        <section className="rounded-[12px] border border-black/10 bg-white/72 p-5 shadow-[0_18px_50px_rgba(10,10,10,0.055)]">
+        <section className="rounded-[12px] border border-[var(--border)] bg-white p-5">
           <SectionTitle number="01" title="まず読むならこの注目作" lead="アニメ化・SNS・アプリ人気から、今入りやすい漫画を厳選！" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-            {firstSection.items.slice(0, 6).map((item, index) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {firstSection.items.slice(0, 3).map((item, index) => (
               <FeatureCard key={item.id} item={item} section={firstSection} index={index} />
+            ))}
+          </div>
+          <div className="mt-5 grid gap-x-6 border-t border-[var(--border)] pt-2 lg:grid-cols-3">
+            {firstSection.items.slice(3, 6).map((item, index) => (
+              <ListItemRow key={item.id} item={item} section={firstSection} index={index + 3} />
             ))}
           </div>
         </section>

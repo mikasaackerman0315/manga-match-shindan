@@ -326,12 +326,9 @@ function HeroIllustration() {
 
 function SectionHeading({ title, description }) {
   return (
-    <div className="mb-5">
-      <div className="flex items-center gap-3">
-        <span className="h-5 w-1.5 rounded-full bg-[#c0392b]" />
-        <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
-      </div>
-      {description ? <p className="mt-2 text-sm leading-7 text-black/60">{description}</p> : null}
+    <div className="mb-6">
+      <h2 className="section-title">{title}</h2>
+      {description ? <p className="section-description">{description}</p> : null}
     </div>
   );
 }
@@ -346,7 +343,7 @@ function PopularChip({ item }) {
     </>
   );
 
-  const className = "flex min-w-max items-center gap-2 rounded-[12px] border border-black/8 bg-white px-4 py-3 text-sm font-bold shadow-[0_8px_18px_rgba(10,10,10,0.04)] transition-colors hover:border-[#c0392b]/35 hover:text-[#c0392b]";
+  const className = "flex min-w-max items-center gap-2 rounded-[12px] border border-[var(--border)] bg-white px-4 py-3 text-sm font-semibold transition-colors hover:border-[rgba(166,61,64,0.35)] hover:text-[var(--accent)]";
 
   if (item.type === "theme") {
     const theme = themeBySlug[item.slug];
@@ -380,24 +377,24 @@ function ThemeCard({ theme, index, tone }) {
       href={`/themes/${theme.slug}`}
       themeSlug={theme.slug}
       themeTitle={theme.label}
-      className={`group relative min-h-[250px] overflow-hidden rounded-[10px] border border-black/10 bg-gradient-to-br ${toneClass} p-6 shadow-[0_14px_28px_rgba(10,10,10,0.06)] transition-colors hover:border-[#c0392b]/35`}
+      className="group relative min-h-[250px] overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)] transition-colors hover:border-[rgba(166,61,64,0.35)]"
     >
-      <div className="absolute -bottom-8 -right-8 opacity-30">
-        <LineIcon type={theme.slug === "horror" ? "ghost" : theme.slug === "mystery" ? "search" : theme.slug === "sports" ? "ball" : theme.slug === "workplace" ? "case" : "openBook"} className="h-36 w-36" />
+      <div className={`absolute -bottom-8 -right-8 opacity-15 ${toneClass.split(" ").at(-1)}`}>
+        <LineIcon type={theme.slug === "horror" ? "ghost" : theme.slug === "mystery" ? "search" : theme.slug === "sports" ? "ball" : theme.slug === "workplace" ? "case" : "openBook"} className="h-32 w-32" />
       </div>
       <div className="relative flex h-full flex-col">
-        <div className="mb-5 text-xs font-extrabold text-[#c0392b]">{String(index + 1).padStart(2, "0")}</div>
-        <h3 className="mb-3 text-2xl font-extrabold text-[#0a0a0a]">{theme.label}</h3>
-        <p className="mb-4 max-w-[17rem] text-sm font-medium leading-7 text-black/70">{theme.lead}</p>
+        <div className="mb-5 text-xs font-semibold text-[var(--accent)]">{String(index + 1).padStart(2, "0")}</div>
+        <h3 className="mb-3 text-2xl font-semibold text-[var(--text-primary)]">{theme.label}</h3>
+        <p className="mb-4 max-w-[17rem] text-sm leading-7 text-[var(--text-secondary)]">{theme.lead}</p>
         <div className="mt-auto flex flex-wrap gap-2">
           {theme.items.slice(0, 3).map((item) => (
-            <span key={item.title} className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-[11px] font-bold text-black/55">
+            <span key={item.title} className="ui-tag bg-[var(--surface-subtle)]">
               {item.title.length > 9 ? `${item.title.slice(0, 9)}…` : item.title}
             </span>
           ))}
         </div>
-        <div className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-[#0a0a0a] group-hover:text-[#c0392b]">
-          <span className="grid h-6 w-6 place-items-center rounded-full border border-[#c0392b]/30 text-[#c0392b]">→</span>
+        <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+          <span className="grid h-6 w-6 place-items-center rounded-full border border-[rgba(166,61,64,0.3)] text-[var(--accent)]">→</span>
           このテーマを見る
         </div>
       </div>
@@ -411,7 +408,7 @@ function ArticleMiniCard({ article, index }) {
       href={article.href}
       label={article.label}
       sourcePath="/themes"
-      className="group flex min-h-[220px] flex-col rounded-[9px] border border-black/10 bg-white/80 p-5 shadow-[0_12px_24px_rgba(10,10,10,0.05)] transition-colors hover:border-[#c0392b]/35"
+      className="group flex min-h-[220px] flex-col rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.35)]"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="text-xs font-extrabold text-[#c0392b]">{String(index + 1).padStart(2, "0")}</div>
@@ -440,7 +437,7 @@ function GenreCard({ article, index }) {
       href={article.href}
       label={article.label}
       sourcePath="/themes"
-      className="group min-h-[210px] rounded-[9px] border border-black/10 bg-white/80 p-5 shadow-[0_12px_24px_rgba(10,10,10,0.05)] transition-colors hover:border-[#c0392b]/35"
+      className="group min-h-[210px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.35)]"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="text-xs font-extrabold text-[#c0392b]">{String(index + 1).padStart(2, "0")}</div>
@@ -479,7 +476,7 @@ export default function ThemesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f3ee] text-[#0a0a0a]" style={{ fontFamily: sans }}>
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]" style={{ fontFamily: sans }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
       <SiteHeader active="themes" />
 
@@ -492,11 +489,11 @@ export default function ThemesPage() {
               <span className="text-[#c0392b]">テーマから探す</span>
             </div>
             <div className="max-w-3xl">
-              <h1 className="mb-3 text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: serif }}>
+              <h1 className="page-title" style={{ fontFamily: serif }}>
                 <span className="block text-[#c0392b]">テーマから</span>
                 <span className="block">漫画を探す</span>
               </h1>
-              <p className="max-w-xl text-base font-medium leading-7 text-black/72 md:text-[15px]">
+              <p className="page-description">
                 いま読みたい気分や、好きな世界観から漫画を選べます。診断前にざっくり探したい人にもおすすめです。
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -511,7 +508,7 @@ export default function ThemesPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1920px] px-6 py-10 md:px-10 xl:px-12 2xl:px-16">
+        <section className="page-container py-12">
           <SectionHeading title="人気のテーマから探す" />
           <div className="flex gap-3 overflow-x-auto pb-2">
             {popularThemeLinks.map((item) => (
@@ -521,7 +518,7 @@ export default function ThemesPage() {
         </section>
 
         {themeSections.map((section) => (
-          <section key={section.title} className="mx-auto max-w-[1920px] px-6 pb-12 md:px-10 xl:px-12 2xl:px-16">
+          <section key={section.title} className="page-container pb-14">
             <SectionHeading title={section.title} description={section.description} />
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
               {section.slugs.map((slug, index) => (
@@ -531,7 +528,7 @@ export default function ThemesPage() {
           </section>
         ))}
 
-        <section className="mx-auto max-w-[1920px] px-6 pb-12 md:px-10 xl:px-12 2xl:px-16">
+        <section className="page-container pb-14">
           <SectionHeading title="目的・条件から探す" description="完結済み、トレンド、初心者向けなど、条件がはっきりしている人向けです。" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {purposeArticles.map((article, index) => (
@@ -540,7 +537,7 @@ export default function ThemesPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1920px] px-6 pb-14 md:px-10 xl:px-12 2xl:px-16">
+        <section className="page-container pb-14">
           <SectionHeading title="ジャンルから探す" description="バトル、ミステリー、スポーツ、仕事漫画など、定番ジャンルから選べます。" />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {genreArticles.map((article, index) => (
@@ -549,7 +546,7 @@ export default function ThemesPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1920px] px-6 pb-16 md:px-10 xl:px-12 2xl:px-16">
+        <section className="page-container pb-16">
           <div className="grid items-center gap-8 rounded-[12px] border border-[#c0392b]/18 bg-[#fff9f6] px-7 py-8 shadow-[0_18px_40px_rgba(192,57,43,0.08)] md:grid-cols-[0.28fr_1fr_0.35fr]">
             <div className="hidden justify-center text-[#c0392b]/35 md:flex">
               <LineIcon type="openBook" className="h-28 w-28" />

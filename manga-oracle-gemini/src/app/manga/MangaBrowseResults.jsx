@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ProfileAwareMangaGrid from "./ProfileAwareMangaGrid";
+import { GridIcon } from "../../components/UiIcons";
 
 const sortOptions = [
   { value: "default", label: "並び替えなし" },
@@ -33,11 +34,11 @@ function SortControls({ sortMode, setSortMode, currentPage, totalPages, itemsCou
               key={option.value}
               type="button"
               onClick={() => setSortMode(option.value)}
-              className="rounded-md border px-3 py-2 text-xs font-black transition-colors hover:border-[#c0392b] hover:text-[#c0392b]"
+              className="rounded-[8px] border px-3 py-2 text-xs font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               style={{
-                borderColor: active ? "#c0392b" : "rgba(10,10,10,0.12)",
-                backgroundColor: active ? "#c0392b" : "#fffdf9",
-                color: active ? "#fffdf9" : "#0a0a0a",
+                borderColor: active ? "var(--accent)" : "var(--border)",
+                backgroundColor: active ? "var(--accent)" : "var(--surface)",
+                color: active ? "var(--surface)" : "var(--text-primary)",
               }}
             >
               {option.label}
@@ -45,10 +46,9 @@ function SortControls({ sortMode, setSortMode, currentPage, totalPages, itemsCou
           );
         })}
       </div>
-      <div className="flex items-center gap-3 text-xs font-bold text-black/58">
+      <div className="flex items-center gap-3 text-xs font-medium text-[var(--text-secondary)]">
         <span>{itemsCount}件を表示 / PAGE {currentPage}・{totalPages}</span>
-        <span className="grid h-9 w-9 place-items-center rounded-md border border-[#c0392b] bg-[#fff4f1] text-[#c0392b]">▦</span>
-        <span className="grid h-9 w-9 place-items-center rounded-md border border-black/12 bg-white">▤</span>
+        <span className="grid h-9 w-9 place-items-center rounded-[8px] border border-[rgba(166,61,64,0.35)] bg-[rgba(166,61,64,0.06)] text-[var(--accent)]"><GridIcon className="h-4 w-4" /></span>
       </div>
     </div>
   );
@@ -58,9 +58,9 @@ function QuickEntryCards() {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
       {quickLinks.map((link) => (
-        <a key={link.href} href={link.href} className="rounded-xl border border-black/10 bg-white/76 p-4 transition-colors hover:border-[#c0392b]/40 hover:text-[#c0392b]">
-          <div className="text-base font-black">{link.label}</div>
-          <p className="mt-1 text-xs leading-5 text-black/55">{link.text}</p>
+        <a key={link.href} href={link.href} className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[rgba(166,61,64,0.35)] hover:text-[var(--accent)]">
+          <div className="text-sm font-semibold">{link.label}</div>
+          <p className="mb-0 mt-1 text-xs leading-5 text-[var(--text-secondary)]">{link.text}</p>
         </a>
       ))}
     </div>

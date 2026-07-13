@@ -5,6 +5,8 @@ import { getMangaCoverForItem } from "../../data/mangaCovers";
 import { MANGA_GENRES } from "../../data/mangaCatalog";
 import MangaBrowseResults from "./MangaBrowseResults";
 import MangaSearch from "./MangaSearch";
+import { FilterIcon, UserIcon } from "../../components/UiIcons";
+import { PrimaryButton, SecondaryButton } from "../../components/UiPrimitives";
 
 const browseSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const browseSerif = "'Noto Serif JP', 'Cormorant Garamond', serif";
@@ -91,89 +93,6 @@ const quickLinks = [
 
 const sortChips = ["あなた向け順", "人気順", "新着順", "完結済み", "巻数が少ない順", "読みやすい順"];
 
-function LogoMark() {
-  return (
-    <svg className="h-12 w-12 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 4 41 14v20L24 44 7 34V14L24 4Z" stroke="#0a0a0a" strokeWidth="4" strokeLinejoin="round" />
-      <path d="M14 18.5c4.1 0 7 .9 10 3.3 3-2.4 5.9-3.3 10-3.3v12.7c-4.1 0-7 .9-10 3.3-3-2.4-5.9-3.3-10-3.3V18.5Z" fill="#0a0a0a" />
-      <path d="M24 21.8v12.7" stroke="#f5f3ee" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function SearchIcon({ className = "h-5 w-5" }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="m16 16 4.5 4.5" />
-    </svg>
-  );
-}
-
-function UserIcon({ className = "h-5 w-5" }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 21c1.5-4 4-6 7.5-6s6 2 7.5 6" />
-    </svg>
-  );
-}
-
-function MangaBrowseHeader() {
-  const nav = [
-    { href: "/", label: "ホーム" },
-    { href: "/?start=1", label: "診断する" },
-    { href: "/manga", label: "漫画を探す", active: true },
-    { href: "/themes", label: "テーマから探す" },
-    { href: "/trending-manga", label: "ランキング" },
-    { href: "/watchlist", label: "保存リスト" },
-    { href: "/profile", label: "好みプロフィール" },
-  ];
-
-  return (
-    <header
-      className="sticky top-0 z-40 border-b"
-      style={{ borderColor: "rgba(10,10,10,0.1)", backgroundColor: "rgba(245,243,238,0.92)", backdropFilter: "blur(18px)" }}
-    >
-      <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 py-2 md:px-8">
-        <a href="/" className="flex min-w-0 items-center gap-3">
-          <LogoMark />
-          <div className="min-w-0">
-            <div className="whitespace-nowrap text-base font-extrabold tracking-[0.01em] md:text-xl" style={{ fontFamily: browseSans }}>マンガマッチ診断</div>
-            <div className="hidden text-[11px] font-semibold md:block" style={{ color: "#555", fontFamily: browseSans }}>あなたにぴったりの漫画が見つかる</div>
-          </div>
-        </a>
-        <nav className="hidden flex-1 items-center justify-center gap-5 text-sm font-bold lg:flex" style={{ fontFamily: browseSans }}>
-          {nav.map((item) => (
-            <a key={item.label} href={item.href} className={`relative pb-2 transition-colors hover:text-[#c0392b] ${item.active ? "text-[#c0392b]" : ""}`}>
-              {item.label}
-              {item.active && <span className="absolute bottom-0 left-0 h-[3px] w-full rounded-full bg-[#c0392b]" />}
-            </a>
-          ))}
-        </nav>
-        <div className="flex shrink-0 items-start gap-3">
-          <a href="/manga" className="group flex flex-col items-center gap-1 text-[#0a0a0a]" aria-label="検索">
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white/60 transition-colors group-hover:border-[#c0392b]/30 group-hover:text-[#c0392b]">
-              <SearchIcon />
-            </span>
-            <span className="hidden text-[11px] font-semibold md:block">検索</span>
-          </a>
-          <a href="/profile" className="group flex flex-col items-center gap-1 text-[#0a0a0a]" aria-label="マイページ">
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white/60 transition-colors group-hover:border-[#c0392b]/30 group-hover:text-[#c0392b]">
-              <UserIcon />
-            </span>
-            <span className="hidden text-[11px] font-semibold md:block">マイページ</span>
-          </a>
-          <div className="hidden gap-1 pt-1 md:flex" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            <span className="px-2 py-1 text-[10px]" style={{ border: "1px solid #0a0a0a", backgroundColor: "#0a0a0a", color: "#f5f3ee" }}>JA</span>
-            <span className="px-2 py-1 text-[10px]" style={{ border: "1px solid #0a0a0a", color: "#0a0a0a" }}>EN</span>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
-
 function pageHref(basePath, page) {
   if (page <= 1) return basePath;
   return `${basePath}/page/${page}`;
@@ -220,14 +139,20 @@ function Pagination({ basePath, currentPage, totalPages }) {
 
 function FilterPanel({ activeGenre }) {
   return (
-    <aside className="self-start rounded-xl border border-black/10 bg-white/82 p-5 shadow-[0_18px_44px_rgba(10,10,10,0.04)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
-      <div className="text-lg font-black">絞り込み</div>
-
-      <div className="mt-5 space-y-6">
+    <aside className="self-start rounded-[12px] border border-[var(--border)] bg-[var(--surface)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
+      <details className="group">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold lg:hidden [&::-webkit-details-marker]:hidden">
+          <span className="inline-flex items-center gap-2"><FilterIcon className="h-4 w-4" />絞り込み</span>
+          <span className="text-xs text-[var(--text-secondary)] group-open:hidden">開く</span>
+          <span className="hidden text-xs text-[var(--text-secondary)] group-open:inline">閉じる</span>
+        </summary>
+        <div className="hidden border-t border-[var(--border)] p-5 group-open:block lg:block lg:border-t-0">
+          <div className="hidden text-base font-semibold lg:block">絞り込み</div>
+          <div className="mt-5 space-y-6">
         <section>
-          <div className="mb-3 text-sm font-black">すべて</div>
+          <div className="mb-3 text-sm font-semibold">すべて</div>
           <div className="grid gap-2">
-            <a href="/manga" className={`rounded-md border px-3 py-2 text-sm font-bold transition hover:border-[#c0392b] ${!activeGenre ? "border-[#c0392b] bg-[#fff4f1] text-[#c0392b]" : "border-black/10 bg-white"}`}>
+            <a href="/manga" className={`rounded-[8px] border px-3 py-2 text-sm font-medium transition hover:border-[var(--accent)] ${!activeGenre ? "border-[var(--accent)] bg-[rgba(166,61,64,0.06)] text-[var(--accent)]" : "border-[var(--border)] bg-white"}`}>
               すべて
             </a>
           </div>
@@ -238,10 +163,10 @@ function FilterPanel({ activeGenre }) {
           if (!genres.length) return null;
           return (
             <section key={group.title}>
-              <div className="mb-3 text-sm font-black">{group.title}</div>
+              <div className="mb-3 text-sm font-semibold">{group.title}</div>
               <div className="grid gap-2">
                 {genres.map((genre) => (
-                  <a key={genre.slug} href={`/manga/genre/${genre.slug}`} className={`rounded-md border px-3 py-2 text-sm font-bold transition hover:border-[#c0392b] ${activeGenre === genre.slug ? "border-[#c0392b] bg-[#fff4f1] text-[#c0392b]" : "border-black/10 bg-white"}`}>
+                  <a key={genre.slug} href={`/manga/genre/${genre.slug}`} className={`rounded-[8px] border px-3 py-2 text-sm font-medium transition hover:border-[var(--accent)] ${activeGenre === genre.slug ? "border-[var(--accent)] bg-[rgba(166,61,64,0.06)] text-[var(--accent)]" : "border-[var(--border)] bg-white"}`}>
                     {genre.label || genreLabels[genre.slug] || genre.slug}
                   </a>
                 ))}
@@ -251,44 +176,42 @@ function FilterPanel({ activeGenre }) {
         })}
 
         <section>
-          <div className="mb-3 text-sm font-black">人気の探し方</div>
+          <div className="mb-3 text-sm font-semibold">人気の探し方</div>
           <div className="space-y-2">
             {quickLinks.slice(0, 4).map((link) => (
-              <a key={link.href} href={link.href} className="block rounded-md border border-black/10 bg-[#f8f5ef] px-3 py-2 text-sm font-bold transition hover:border-[#c0392b] hover:text-[#c0392b]">
+              <a key={link.href} href={link.href} className="block rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
                 {link.label}
               </a>
             ))}
           </div>
         </section>
 
-        <a href="/manga" className="flex h-11 items-center justify-center rounded-md border border-black/12 bg-white text-sm font-black transition hover:border-[#c0392b] hover:text-[#c0392b]">
+        <a href="/manga" className="flex h-11 items-center justify-center rounded-[8px] border border-[var(--border)] bg-white text-sm font-semibold transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
           条件をリセット
         </a>
-      </div>
+          </div>
+        </div>
+      </details>
     </aside>
   );
 }
 
 function ProfileNotice() {
   return (
-    <section className="rounded-xl border border-[#ead8c5] bg-[#fffaf2] px-5 py-4 shadow-[0_14px_36px_rgba(10,10,10,0.035)]">
+    <section className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-5 py-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
-          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-black/10 bg-white text-black/62">
-            <UserIcon className="h-7 w-7" />
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+            <UserIcon className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-black">好みプロフィールはまだ設定されていません</h2>
-            <p className="mt-1 text-sm leading-6 text-black/62">ジャンルや読み味をもとに、自分に合う漫画を探しやすくできます。プロフィール機能は今後追加予定です。</p>
+            <h2 className="text-base font-semibold">好みプロフィールはまだ設定されていません</h2>
+            <p className="mb-0 mt-1 text-sm leading-6 text-[var(--text-secondary)]">ジャンルや読み味をもとに、自分に合う漫画を探しやすくできます。</p>
           </div>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <a href="/profile" className="flex h-11 items-center justify-center rounded-md bg-[#c0392b] px-5 text-sm font-black text-white shadow-[0_12px_28px_rgba(192,57,43,0.18)]">
-            診断して好みを作る
-          </a>
-          <a href="/watchlist" className="flex h-11 items-center justify-center rounded-md border border-black/12 bg-white px-5 text-sm font-black transition hover:border-[#c0392b] hover:text-[#c0392b]">
-            保存リストを見る
-          </a>
+          <PrimaryButton as="a" href="/profile">好みを設定する</PrimaryButton>
+          <SecondaryButton as="a" href="/watchlist">保存リストを見る</SecondaryButton>
         </div>
       </div>
     </section>
@@ -411,7 +334,7 @@ export default function MangaListView({
     : "作品名・作者名・ジャンルから、気になる漫画を探せます。まずは検索やジャンルから、次に読む一冊を見つけてください。";
 
   return (
-    <div className="min-h-screen bg-[#f6f2ea] text-[#0a0a0a]" style={{ fontFamily: browseSans }}>
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]" style={{ fontFamily: browseSans }}>
       <SiteHeader active="manga" />
       <main className="page-heading-frame pb-12">
         <div className="page-heading-breadcrumb">
@@ -421,8 +344,8 @@ export default function MangaListView({
         </div>
 
         <section className="mb-7">
-          <h1 className="text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: browseSerif }}>{displayTitle}</h1>
-          <p className="mt-3 max-w-3xl text-base font-medium leading-7 text-black/64 md:text-[15px]">{displayLead}</p>
+          <h1 className="page-title" style={{ fontFamily: browseSerif }}>{displayTitle}</h1>
+          <p className="page-description">{displayLead}</p>
         </section>
 
         <ProfileNotice />

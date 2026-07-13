@@ -283,7 +283,7 @@ function chipsFor(profile, key) {
 function ProfilePreview({ profile }) {
   return (
     <aside className="space-y-6">
-      <section className="rounded-[10px] border border-[#efddd5] bg-[#fff8f3] p-6 shadow-[0_18px_44px_rgba(10,10,10,0.04)]">
+      <section className="content-card p-6">
         <h2 className="border-l-4 border-[#d23a32] pl-3 text-sm font-black text-[#d23a32]">プロフィールのプレビュー</h2>
         <div className="mt-7 flex justify-center">
           <div className="relative grid h-32 w-32 place-items-center rounded-full border border-[#e9b8b0] bg-white">
@@ -302,7 +302,7 @@ function ProfilePreview({ profile }) {
         <PreviewChips title="苦手な要素" chips={chipsFor(profile, "dislikes")} />
         <PreviewChips title="読みたい気分" chips={chipsFor(profile, "moods")} />
       </section>
-      <section className="rounded-[10px] border border-[#efddd5] bg-white p-6 shadow-[0_18px_44px_rgba(10,10,10,0.035)]">
+      <section className="content-card p-6">
         <h2 className="border-l-4 border-[#d23a32] pl-3 text-sm font-black text-[#d23a32]">プロフィール設定のポイント</h2>
         <div className="mt-6 space-y-6">
           <Point icon="search" title="漫画一覧だけに反映" text="保存した内容は、漫画を探すページの並び替えと表示補助だけに使います。" />
@@ -311,34 +311,6 @@ function ProfilePreview({ profile }) {
         </div>
       </section>
     </aside>
-  );
-}
-
-function ProfileHeroIllustration() {
-  return (
-    <div className="relative h-52 w-80 text-[#d23a32]" aria-hidden="true">
-      <div className="absolute inset-4 rounded-full bg-[#d23a32]/8 blur-3xl" />
-      <svg className="relative h-full w-full" viewBox="0 0 320 208" fill="none">
-        <rect x="88" y="26" width="132" height="138" rx="14" fill="#fffaf6" stroke="currentColor" strokeWidth="3" opacity="0.45" />
-        <circle cx="124" cy="62" r="17" fill="#d23a32" opacity="0.14" />
-        <circle cx="124" cy="58" r="7" stroke="currentColor" strokeWidth="2.2" opacity="0.48" />
-        <path d="M110 80c4-11 24-11 28 0" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" opacity="0.48" />
-        <path d="M154 54h42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
-        <path d="M154 76h38" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.28" />
-        <path d="M116 108l7 7 15-18" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.55" />
-        <path d="M154 107h40" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.28" />
-        <path d="M116 135l7 7 15-18" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.45" />
-        <path d="M154 134h30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.24" />
-        <g transform="translate(208 94) rotate(38)">
-          <rect x="0" y="0" width="20" height="76" rx="9" fill="#d23a32" opacity="0.8" />
-          <path d="M2 58h16" stroke="#fffaf6" strokeWidth="2" opacity="0.75" />
-          <path d="M4 74h12l-6 15Z" fill="#d23a32" opacity="0.55" />
-        </g>
-        <path d="M59 78l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="currentColor" opacity="0.22" />
-        <path d="M254 32l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="currentColor" opacity="0.22" />
-        <path d="M66 168c37 15 129 17 188-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.14" />
-      </svg>
-    </div>
   );
 }
 
@@ -404,33 +376,27 @@ export default function ProfileClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f2ea] text-[#0a0a0a]" style={{ fontFamily: profileSans }}>
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]" style={{ fontFamily: profileSans }}>
       <SiteHeader active="profile" />
-      <main className="relative overflow-hidden">
-        <div className="pointer-events-none absolute left-[5%] top-[220px] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(210,58,50,0.13)_1px,transparent_1px)] [background-size:15px_15px] opacity-45" />
-        <div className="pointer-events-none absolute right-[5%] top-[210px] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(210,58,50,0.12)_1px,transparent_1px)] [background-size:15px_15px] opacity-45" />
-
-        <section className="page-heading-frame relative grid items-start gap-8 pb-10 md:grid-cols-[1fr_420px] md:pb-12">
+      <main>
+        <section className="page-heading-frame pb-10 md:pb-12">
           <div>
             <div className="page-heading-breadcrumb">
               <a href="/" className="hover:text-[#d23a32]">ホーム</a>
               <span>›</span>
               <span className="text-[#d23a32]">好みプロフィール</span>
             </div>
-            <h1 className="text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: profileSerif }}>
+            <h1 className="page-title" style={{ fontFamily: profileSerif }}>
               好みの<span className="text-[#d23a32]">プロフィール</span>を設定しよう
             </h1>
-            <p className="mt-3 max-w-2xl text-base font-medium leading-7 text-black/70 md:text-[15px]">
+            <p className="page-description">
               あなたの好みを設定すると、漫画一覧でより探しやすくなります。ここで保存した内容は漫画を探すページだけに使われ、診断モードには影響しません。
             </p>
           </div>
-          <div className="hidden justify-center md:flex">
-            <ProfileHeroIllustration />
-          </div>
         </section>
 
-        <section className="relative mx-auto max-w-[1920px] px-6 pb-10 md:px-7 xl:px-8 2xl:px-10">
-          <div className="overflow-hidden rounded-[14px] border border-black/10 bg-white/90 shadow-[0_24px_60px_rgba(10,10,10,0.08)]">
+        <section className="page-container pb-12">
+          <div className="content-card overflow-hidden">
             <div className="grid gap-8 p-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:p-10">
               <div className="space-y-9">
                 {sections.map((section) => (
@@ -442,10 +408,10 @@ export default function ProfileClient() {
 
             <div className="border-t border-black/10 bg-[#fffdf9] p-6">
               <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                <button type="button" onClick={resetProfile} className="h-14 rounded-[7px] border border-black/25 bg-white px-8 text-sm font-black transition-colors hover:border-[#d23a32] hover:text-[#d23a32] md:w-[280px]">
+                <button type="button" onClick={resetProfile} className="ui-button ui-button-secondary md:w-[280px]">
                   リセット
                 </button>
-                <button type="button" onClick={saveProfile} className="h-14 flex-1 rounded-[7px] bg-[#d23a32] px-8 text-sm font-black text-white shadow-[0_16px_30px_rgba(210,58,50,0.20)] transition-colors hover:bg-[#b72f28]">
+                <button type="button" onClick={saveProfile} className="ui-button ui-button-primary flex-1">
                   この内容で保存する　→
                 </button>
               </div>

@@ -184,7 +184,7 @@ export default async function MangaDetailPage({ params }) {
   return (
     <main className="min-h-screen" style={{ backgroundColor: "#f5f3ee", color: "#0a0a0a", fontFamily: "'Noto Sans JP', system-ui, sans-serif" }}>
       <SiteHeader active="manga" />
-      <article className="mx-auto max-w-[1920px] px-4 py-7 md:px-8 md:py-9 xl:px-10 2xl:px-12">
+      <article className="page-container py-7 md:py-9">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-black/55">
           <a href="/" className="transition-colors hover:text-[#c0392b]">ホーム</a>
           <span>›</span>
@@ -194,7 +194,7 @@ export default async function MangaDetailPage({ params }) {
         </div>
 
         <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
-          <div className="rounded-2xl border border-black/10 bg-white/75 shadow-[0_18px_50px_rgba(0,0,0,0.06)]">
+          <div className="content-card">
             <div className="grid gap-6 p-5 md:grid-cols-[260px_minmax(0,1fr)] md:p-7 lg:gap-8">
               <div className="mx-auto w-full max-w-[250px]">
                 <MangaCover
@@ -212,7 +212,7 @@ export default async function MangaDetailPage({ params }) {
                     <span key={feature} className="rounded-md bg-black/[0.05] px-3 py-1 text-xs font-bold text-black/65">{feature}</span>
                   ))}
                 </div>
-                <h1 className="text-4xl font-black leading-tight md:text-6xl" style={{ fontFamily: "'Noto Serif JP', serif" }}>{title}</h1>
+                <h1 className="text-4xl font-bold leading-tight md:text-6xl" style={{ fontFamily: "'Noto Serif JP', serif" }}>{title}</h1>
                 <p className="mt-3 text-sm font-bold text-black/60">
                   {manga.title_en && manga.title_en !== title ? `${manga.title_en} / ` : ""}{manga.author}
                 </p>
@@ -242,7 +242,7 @@ export default async function MangaDetailPage({ params }) {
             </div>
           </div>
 
-          <aside className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.06)] md:p-6 [&>h2]:hidden [&>p]:hidden [&>a]:hidden">
+          <aside className="content-card p-5 md:p-6 [&>h2]:hidden [&>p]:hidden [&>a]:hidden">
             <SavedMatchPanel mangaId={manga.id} title={title} />
             <h2 className="text-lg font-black">あなたとの相性</h2>
             <p className="mt-4 text-sm leading-7 text-black/68">
@@ -270,7 +270,7 @@ export default async function MangaDetailPage({ params }) {
 
         <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
           <div className="space-y-5">
-            <section id="info" className="rounded-2xl border border-black/10 bg-white/[0.78] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-7">
+            <section id="info" className="content-card p-5 md:p-7">
               <h2 className="text-2xl font-black" style={{ fontFamily: "'Noto Serif JP', serif" }}>作品情報</h2>
               <p className="mt-4 text-base leading-9 text-black/78">
                 {title}は、{demographicLabel[manga.demographic] || "漫画"}として読まれている作品です。物語の入り口はシンプルでも、キャラクターの関係性、世界観、展開の積み重ねによって読み味が変わっていきます。
@@ -288,7 +288,7 @@ export default async function MangaDetailPage({ params }) {
             </section>
 
             {related.length > 0 && (
-              <section id="related" className="rounded-2xl border border-black/10 bg-white/[0.78] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-7">
+              <section id="related" className="content-card p-5 md:p-7">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-black" style={{ fontFamily: "'Noto Serif JP', serif" }}>似ている作品</h2>
@@ -306,7 +306,7 @@ export default async function MangaDetailPage({ params }) {
           </div>
 
           <aside className="space-y-5">
-            <section className="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.05)] md:p-6">
+            <section className="content-card p-5 md:p-6">
               <h2 className="text-lg font-black">この作品が合う人</h2>
               <ul className="mt-4 space-y-3 text-sm leading-7 text-black/70">
                 {fitPoints.map((point) => (
@@ -318,7 +318,7 @@ export default async function MangaDetailPage({ params }) {
               </ul>
             </section>
 
-            <section className="rounded-2xl border border-[#c0392b]/[0.18] bg-[#fff7f4] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.04)] md:p-6">
+            <section className="rounded-[var(--radius-md)] border border-[rgba(166,61,64,0.2)] bg-[#fff8f6] p-5 md:p-6">
               <h2 className="text-lg font-black text-[#c0392b]">読む前のポイント</h2>
               <ul className="mt-4 space-y-3 text-sm leading-7 text-black/70">
                 {points.map((point) => (

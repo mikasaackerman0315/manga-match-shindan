@@ -122,12 +122,12 @@ function MangaWatchCard({ item }) {
   const title = item.title_ja || item.title_en || item.title || "";
 
   return (
-    <article className="flex min-h-full gap-4 rounded-[10px] border border-black/10 bg-white p-4 shadow-[0_12px_34px_rgba(10,10,10,0.055)] md:gap-5 md:p-5">
+    <article className="content-card flex min-h-full gap-4 p-4 md:gap-5 md:p-5">
       <MangaCover title={title} mangaId={item.id} author={item.author} coverImageUrl={item.coverImageUrl} size="large" pageType="watchlist" />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="mb-2 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="line-clamp-2 text-xl font-black leading-tight md:text-2xl" style={{ fontFamily: browseSerif }}>{title}</h2>
+            <h2 className="line-clamp-2 text-xl font-semibold leading-tight md:text-2xl" style={{ fontFamily: browseSerif }}>{title}</h2>
             <div className="mt-2 text-xs font-semibold leading-6 text-black/52">
               {[item.author, item.year, statusLabel(item.status), item.themeLabel].filter(Boolean).join(" / ")}
             </div>
@@ -203,9 +203,9 @@ export default function WatchlistClient() {
   const latestSaved = sortByAdded(items)[0];
 
   return (
-    <main className="min-h-screen bg-[#f5f3ee] text-[#0a0a0a]" style={{ fontFamily: browseSans }}>
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]" style={{ fontFamily: browseSans }}>
       <SiteHeader active="watchlist" />
-      <div className="page-heading-frame pb-14">
+      <div className="page-heading-frame pb-12">
         <div className="page-heading-breadcrumb">
           <a href="/" className="hover:text-[#c0392b]">ホーム</a>
           <span>›</span>
@@ -213,10 +213,10 @@ export default function WatchlistClient() {
         </div>
         <section className="grid gap-6 pb-8 md:grid-cols-[0.62fr_0.38fr]">
           <div>
-            <h1 className="text-4xl font-bold leading-tight tracking-normal sm:text-5xl md:text-5xl xl:text-[3.55rem]" style={{ fontFamily: browseSerif }}>
+            <h1 className="page-title" style={{ fontFamily: browseSerif }}>
               保存リスト
             </h1>
-            <p className="mt-3 max-w-3xl text-base font-medium leading-7 text-black/64 md:text-[15px]">
+            <p className="page-description">
               診断中や診断結果で気になった漫画を、あとからまとめて見返せます。追加順で眺めたり、テーマ別に絞り込んだりできます。
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -231,29 +231,29 @@ export default function WatchlistClient() {
                     setViewMode(key);
                     if (key === "added") setSelectedThemeKey("");
                   }}
-                  className={`h-12 rounded-[6px] border px-6 text-sm font-black transition-colors ${viewMode === key ? "border-[#c0392b] bg-[#c0392b] text-white shadow-[0_12px_24px_rgba(192,57,43,0.18)]" : "border-black/12 bg-white text-[#0a0a0a] hover:border-[#c0392b]/35 hover:text-[#c0392b]"}`}
+                  className={`h-11 rounded-[var(--radius-sm)] border px-5 text-sm font-semibold transition-colors ${viewMode === key ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"}`}
                 >
                   {label}
                 </button>
               ))}
-              <a href="/manga" className="flex h-12 items-center rounded-[6px] border border-black/12 bg-white px-6 text-sm font-black transition-colors hover:border-[#c0392b]/35 hover:text-[#c0392b]">
+              <a href="/manga" className="ui-button ui-button-secondary">
                 漫画を探す →
               </a>
             </div>
           </div>
 
-          <div className="grid gap-4 self-start rounded-[14px] border border-black/10 bg-white/70 p-5 shadow-[0_18px_50px_rgba(10,10,10,0.05)]">
+          <div className="content-card grid gap-4 self-start p-5">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-[10px] border border-black/8 bg-[#fffdf9] p-4">
+              <div className="border-b border-[var(--border)] p-4">
                 <div className="text-xs font-bold text-black/50">保存数</div>
                 <div className="mt-2 text-4xl font-black text-[#c0392b]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{items.length}</div>
               </div>
-              <div className="rounded-[10px] border border-black/8 bg-[#fffdf9] p-4">
+              <div className="border-b border-[var(--border)] p-4">
                 <div className="text-xs font-bold text-black/50">テーマ</div>
                 <div className="mt-2 text-4xl font-black" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{themeGroups.length}</div>
               </div>
             </div>
-            <div className="rounded-[10px] border border-[#c0392b]/14 bg-[#fff8f6] p-4">
+            <div className="p-4">
               <div className="text-xs font-bold text-[#c0392b]">最近保存した作品</div>
               <div className="mt-2 line-clamp-2 text-lg font-black">{latestSaved ? (latestSaved.title_ja || latestSaved.title_en || latestSaved.title) : "まだありません"}</div>
               {latestSaved?.addedAt && <div className="mt-1 text-xs font-semibold text-black/45">{formatDate(latestSaved.addedAt)}</div>}
@@ -262,20 +262,20 @@ export default function WatchlistClient() {
         </section>
 
         {!hasItems ? (
-          <section className="rounded-[14px] border border-black/10 bg-white/72 px-6 py-14 text-center shadow-[0_18px_50px_rgba(10,10,10,0.05)]">
+          <section className="content-card px-6 py-14 text-center">
             <div className="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full border border-[#c0392b]/18 bg-[#c0392b]/6 text-[#c0392b]">
               <BookmarkIcon className="h-9 w-9" />
             </div>
             <h2 className="text-2xl font-black md:text-3xl" style={{ fontFamily: browseSerif }}>まだ保存した漫画がありません</h2>
             <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-8 text-black/60">診断中や診断結果に出てくる保存ボタンから追加できます。気になった作品を残しておくと、あとから読み返しやすくなります。</p>
-            <a href="/?start=1" className="mt-7 inline-flex h-12 min-w-[220px] items-center justify-center rounded-[6px] bg-[#c0392b] px-7 text-sm font-black text-white shadow-[0_12px_24px_rgba(192,57,43,0.2)] transition-colors hover:bg-[#a92f23]">
+            <a href="/?start=1" className="ui-button ui-button-primary mt-7 min-w-[220px]">
               診断を始める →
             </a>
           </section>
         ) : (
           <>
             {viewMode === "theme" && (
-              <section className="mb-6 rounded-[14px] border border-black/10 bg-white/72 p-5 shadow-[0_14px_38px_rgba(10,10,10,0.045)] md:p-6">
+              <section className="content-card mb-6 p-5 md:p-6">
                 <div className="mb-4 flex items-center gap-3">
                   <span className="h-5 w-1.5 rounded-full bg-[#c0392b]" />
                   <h2 className="text-xl font-black">テーマ別に絞り込む</h2>
