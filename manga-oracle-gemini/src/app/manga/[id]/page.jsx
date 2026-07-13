@@ -109,8 +109,9 @@ export function generateStaticParams() {
   return ALL_MANGA.map((manga) => ({ id: manga.id }));
 }
 
-export function generateMetadata({ params }) {
-  const manga = getMangaById(params.id);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const manga = getMangaById(resolvedParams.id);
   if (!manga) return {};
   const title = titleOf(manga);
   const description = manga.desc_ja || `${title}の作品情報、読む前のポイント、関連作品を紹介します。`;
@@ -165,8 +166,9 @@ function RelatedCard({ manga }) {
   );
 }
 
-export default function MangaDetailPage({ params }) {
-  const manga = getMangaById(params.id);
+export default async function MangaDetailPage({ params }) {
+  const resolvedParams = await params;
+  const manga = getMangaById(resolvedParams.id);
   if (!manga) notFound();
 
   const cover = getMangaCoverForItem(manga);

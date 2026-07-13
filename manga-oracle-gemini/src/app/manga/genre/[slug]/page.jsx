@@ -6,8 +6,9 @@ export function generateStaticParams() {
   return MANGA_GENRES.map((genre) => ({ slug: genre.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const genre = getGenreBySlug(params.slug);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const genre = getGenreBySlug(resolvedParams.slug);
   if (!genre) return {};
 
   return {
@@ -19,8 +20,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function MangaGenrePage({ params }) {
-  const genre = getGenreBySlug(params.slug);
+export default async function MangaGenrePage({ params }) {
+  const resolvedParams = await params;
+  const genre = getGenreBySlug(resolvedParams.slug);
   if (!genre) notFound();
 
   const items = filterMangaByGenre(genre);

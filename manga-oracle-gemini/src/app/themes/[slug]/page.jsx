@@ -8,8 +8,9 @@ export function generateStaticParams() {
   return THEME_GUIDES.map((theme) => ({ slug: theme.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const theme = findTheme(params.slug);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const theme = findTheme(resolvedParams.slug);
   if (!theme) return {};
   const cleanTitle = theme.title.replace(/漫画おすすめ$/, "");
   const description = `${theme.lead} ${theme.items.slice(0, 3).map((item) => item.title).join("、")}などを、検索キーワードではなく気分や読み味から選べるテーマ別ガイドとして紹介します。`;
@@ -37,8 +38,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ThemeDetailPage({ params }) {
-  const theme = findTheme(params.slug);
+export default async function ThemeDetailPage({ params }) {
+  const resolvedParams = await params;
+  const theme = findTheme(resolvedParams.slug);
   if (!theme) notFound();
 
   return <ArticlePage eyebrow={theme.eyebrow} title={theme.title} lead={theme.lead} items={theme.items} slug={theme.slug} />;

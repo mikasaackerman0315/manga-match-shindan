@@ -9,8 +9,9 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }) {
-  const page = Number(params.page);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const page = Number(resolvedParams.page);
   return {
     title: `天才・頭脳派漫画一覧 ${page}ページ目 | マンガマッチ診断`,
     description: `天才キャラ、頭脳戦、心理戦が光る漫画を30作品ずつ紹介する一覧の${page}ページ目です。`,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function GeniusMangaPagedPage({ params }) {
-  const currentPage = Number(params.page);
+export default async function GeniusMangaPagedPage({ params }) {
+  const resolvedParams = await params;
+  const currentPage = Number(resolvedParams.page);
   const items = getGeniusManga();
   const totalPages = getTotalMangaPages(items);
   if (!Number.isFinite(currentPage) || currentPage < 2 || currentPage > totalPages) notFound();

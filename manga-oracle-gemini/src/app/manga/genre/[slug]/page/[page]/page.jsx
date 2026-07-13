@@ -13,9 +13,10 @@ export function generateStaticParams() {
   });
 }
 
-export function generateMetadata({ params }) {
-  const genre = getGenreBySlug(params.slug);
-  const page = Number(params.page);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const genre = getGenreBySlug(resolvedParams.slug);
+  const page = Number(resolvedParams.page);
   if (!genre) return {};
 
   return {
@@ -27,11 +28,12 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function MangaGenrePagedPage({ params }) {
-  const genre = getGenreBySlug(params.slug);
+export default async function MangaGenrePagedPage({ params }) {
+  const resolvedParams = await params;
+  const genre = getGenreBySlug(resolvedParams.slug);
   if (!genre) notFound();
 
-  const currentPage = Number(params.page);
+  const currentPage = Number(resolvedParams.page);
   const items = filterMangaByGenre(genre);
   const totalPages = getTotalMangaPages(items);
   if (!Number.isFinite(currentPage) || currentPage < 2 || currentPage > totalPages) notFound();

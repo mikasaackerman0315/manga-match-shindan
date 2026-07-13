@@ -9,8 +9,9 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }) {
-  const page = Number(params.page);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const page = Number(resolvedParams.page);
   return {
     title: `漫画データベース一覧 ${page}ページ目 | マンガマッチ診断`,
     description: `マンガマッチ診断に登録されている漫画を30作品ずつ紹介する一覧の${page}ページ目です。`,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function MangaPagedPage({ params }) {
-  const currentPage = Number(params.page);
+export default async function MangaPagedPage({ params }) {
+  const resolvedParams = await params;
+  const currentPage = Number(resolvedParams.page);
   const totalPages = getTotalMangaPages(ALL_MANGA);
   if (!Number.isFinite(currentPage) || currentPage < 2 || currentPage > totalPages) notFound();
 
