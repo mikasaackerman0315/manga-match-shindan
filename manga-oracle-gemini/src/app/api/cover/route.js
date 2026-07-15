@@ -8,14 +8,17 @@ import { CORE_DB_EXTRA4 } from "@/data/coreDB_extra4";
 import { CORE_DB_EXTRA5 } from "@/data/coreDB_extra5";
 import { COVER_OVERRIDES } from "@/data/coverOverrides.generated";
 import { BOOKLIVE_COVER_OVERRIDES } from "@/data/bookliveCoverOverrides";
+import { searchMangaCoverProviderSafely } from "@/lib/mangaCoverUrl";
 
 const RAKUTEN_BOOKS_ENDPOINT = "https://app.rakuten.co.jp/services/api/BooksBook/Search/20170404";
 const GOOGLE_BOOKS_ENDPOINT = "https://www.googleapis.com/books/v1/volumes";
 const JIKAN_MANGA_ENDPOINT = "https://api.jikan.moe/v4/manga";
+const ANILIST_GRAPHQL_ENDPOINT = "https://graphql.anilist.co";
 const AMAZON_PAAPI_ENDPOINT = "https://webservices.amazon.co.jp/paapi5/searchitems";
 const AMAZON_PAAPI_HOST = "webservices.amazon.co.jp";
 const AMAZON_PAAPI_REGION = "us-west-2";
 const AMAZON_PAAPI_SERVICE = "ProductAdvertisingAPI";
+const COVER_PROVIDER_TIMEOUT_MS = 4500;
 const CORE_DB = [...CORE_DB_BASE, ...CORE_DB_EXTRA, ...CORE_DB_EXTRA2, ...CORE_DB_EXTRA3, ...CORE_DB_EXTRA4, ...CORE_DB_EXTRA5];
 const TITLE_ALIASES = {
   "3月のライオン": ["三月のライオン", "3月のライオン 1"],
@@ -366,6 +369,14 @@ function getJikanTitles(item) {
   ].filter(Boolean);
 }
 
+function getAniListCoverImage(item) {
+  return item?.coverImage?.extraLarge || item?.coverImage?.large || item?.coverImage?.medium || null;
+}
+
+function getAniListTitles(item) {
+  return [item?.title?.native, item?.title?.english, item?.title?.romaji].filter(Boolean);
+}
+
 function getGoogleCoverImage(item) {
   const links = item?.volumeInfo?.imageLinks || {};
   const imageUrl = links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail || null;
@@ -459,6 +470,29 @@ function scoreJikanManga(item, title) {
   return score;
 }
 
+function scoreAniListManga(item, title) {
+  const imageUrl = getAniListCoverImage(item);
+  if (!imageUrl) return -1;
+
+  const normalizedTitle = normalizeTitleKey(title);
+  const normalizedItemTitles = getAniListTitles(item).map(normalizeTitleKey).filter(Boolean);
+  if (normalizedItemTitles.some((candidate) => candidate === normalizedTitle)) return 20;
+  if (normalizedItemTitles.some((candidate) => candidate.startsWith(normalizedTitle) || normalizedTitle.startsWith(candidate))) return 12;
+  if (normalizedItemTitles.some((candidate) => candidate.includes(normalizedTitle) || normalizedTitle.includes(candidate))) return 8;
+  return -1;
+}
+
+async function fetchCoverProvider(input, init = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), COVER_PROVIDER_TIMEOUT_MS);
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 function hashHex(value) {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
 }
@@ -539,7 +573,7 @@ async function searchAmazonPaapi({ queryTitle, accessKey, secretKey, partnerTag 
   const signature = hmac(getAmazonSigningKey(secretKey, dateStamp), stringToSign, "hex");
   const authorization = `AWS4-HMAC-SHA256 Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
 
-  const response = await fetch(AMAZON_PAAPI_ENDPOINT, {
+  const response = await fetchCoverProvider(AMAZON_PAAPI_ENDPOINT, {
     method: "POST",
     headers: {
       ...headers,
@@ -574,7 +608,7 @@ async function searchRakutenBooks({ queryTitle, applicationId, accessKey, affili
   };
   if (accessKey) headers.accessKey = accessKey;
 
-  const response = await fetch(apiUrl, {
+  const response = await fetchCoverProvider(apiUrl, {
     headers,
     next: { revalidate: 86400 },
   });
@@ -592,7 +626,7 @@ async function searchGoogleBooks({ queryTitle }) {
   apiUrl.searchParams.set("printType", "books");
   apiUrl.searchParams.set("maxResults", "10");
 
-  const response = await fetch(apiUrl, { next: { revalidate: 86400 } });
+  const response = await fetchCoverProvider(apiUrl, { next: { revalidate: 86400 } });
   if (!response.ok) return [];
 
   const data = await response.json();
@@ -604,11 +638,35 @@ async function searchJikanManga({ queryTitle }) {
   apiUrl.searchParams.set("q", queryTitle);
   apiUrl.searchParams.set("limit", "5");
 
-  const response = await fetch(apiUrl, { next: { revalidate: 86400 } });
+  const response = await fetchCoverProvider(apiUrl, { next: { revalidate: 86400 } });
   if (!response.ok) return [];
 
   const data = await response.json();
   return data?.data || [];
+}
+
+async function searchAniListManga({ queryTitle }) {
+  const query = `
+    query MangaCover($search: String!) {
+      Page(page: 1, perPage: 5) {
+        media(search: $search, type: MANGA) {
+          id
+          title { romaji english native }
+          coverImage { extraLarge large medium }
+        }
+      }
+    }
+  `;
+  const response = await fetchCoverProvider(ANILIST_GRAPHQL_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query, variables: { search: queryTitle } }),
+    cache: "no-store",
+  });
+  if (!response.ok) return [];
+
+  const data = await response.json();
+  return data?.data?.Page?.media || [];
 }
 
 export async function GET(req) {
@@ -662,7 +720,7 @@ export async function GET(req) {
 
     if (amazonAccessKey && amazonSecretKey && amazonPartnerTag) {
       for (const queryTitle of searchTitles) {
-        const items = await searchAmazonPaapi({ queryTitle, accessKey: amazonAccessKey, secretKey: amazonSecretKey, partnerTag: amazonPartnerTag });
+        const items = await searchMangaCoverProviderSafely(searchAmazonPaapi, { queryTitle, accessKey: amazonAccessKey, secretKey: amazonSecretKey, partnerTag: amazonPartnerTag });
         const rankedItems = [...items].sort((a, b) => scoreAmazonItem(b, queryTitle) - scoreAmazonItem(a, queryTitle));
         const item = rankedItems.find((candidate) => scoreAmazonItem(candidate, queryTitle) > 0) || items.find((candidate) => getAmazonImage(candidate));
         const imageUrl = getAmazonImage(item);
@@ -676,7 +734,20 @@ export async function GET(req) {
     }
 
     for (const queryTitle of getJikanSearchTitles(title, id)) {
-      const items = await searchJikanManga({ queryTitle });
+      const items = await searchMangaCoverProviderSafely(searchAniListManga, { queryTitle });
+      const rankedItems = [...items].sort((a, b) => scoreAniListManga(b, queryTitle) - scoreAniListManga(a, queryTitle));
+      const item = rankedItems.find((candidate) => scoreAniListManga(candidate, queryTitle) >= 8);
+      const imageUrl = getAniListCoverImage(item);
+      if (imageUrl) {
+        return NextResponse.json(
+          { imageUrl, itemUrl: null, coverSource: "anilist" },
+          { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } }
+        );
+      }
+    }
+
+    for (const queryTitle of getJikanSearchTitles(title, id)) {
+      const items = await searchMangaCoverProviderSafely(searchJikanManga, { queryTitle });
       const rankedItems = [...items].sort((a, b) => scoreJikanManga(b, queryTitle) - scoreJikanManga(a, queryTitle));
       const item = rankedItems.find((candidate) => scoreJikanManga(candidate, queryTitle) >= 8);
       const imageUrl = getJikanCoverImage(item);
@@ -689,7 +760,7 @@ export async function GET(req) {
     }
 
     for (const queryTitle of searchTitles) {
-      const items = await searchGoogleBooks({ queryTitle });
+      const items = await searchMangaCoverProviderSafely(searchGoogleBooks, { queryTitle });
       const rankedItems = [...items].sort((a, b) => scoreGoogleBook(b, queryTitle) - scoreGoogleBook(a, queryTitle));
       const item = rankedItems.find((candidate) => scoreGoogleBook(candidate, queryTitle) >= 5);
       const imageUrl = getGoogleCoverImage(item);
@@ -708,7 +779,7 @@ export async function GET(req) {
     let item = null;
 
     for (const queryTitle of searchTitles) {
-      const items = await searchRakutenBooks({ queryTitle, applicationId, accessKey, affiliateId });
+      const items = await searchMangaCoverProviderSafely(searchRakutenBooks, { queryTitle, applicationId, accessKey, affiliateId });
       const rankedItems = [...items].sort((a, b) => scoreVolumeOne(b, queryTitle) - scoreVolumeOne(a, queryTitle));
       item = rankedItems.find((candidate) => scoreVolumeOne(candidate, queryTitle) >= 5);
       if (item) break;

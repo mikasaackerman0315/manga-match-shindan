@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveMangaCoverUrl } from "../lib/mangaCoverUrl";
 
 const sizeClasses = {
   small: "w-[56px] md:w-[68px]",
@@ -46,13 +47,17 @@ export default function MangaCover(props) {
   } = props;
   const [imageFailed, setImageFailed] = useState(false);
   const [fallbackCover, setFallbackCover] = useState(null);
-  const dynamicCoverImageUrl = coverImageUrl || fallbackCover?.imageUrl || "";
+  const dynamicCoverImageUrl = resolveMangaCoverUrl({
+    coverImageUrl,
+    imageUrl: fallbackCover?.imageUrl,
+  });
   const hasImage = Boolean(dynamicCoverImageUrl) && !imageFailed;
   const widthClass = sizeClasses[size] || sizeClasses.medium;
 
   useEffect(() => {
     setImageFailed(false);
-  }, [dynamicCoverImageUrl]);
+    setFallbackCover(null);
+  }, [author, coverImageUrl, mangaId, title]);
 
   useEffect(() => {
     if (coverImageUrl || !title) return;
@@ -90,7 +95,7 @@ export default function MangaCover(props) {
         <img
           src={dynamicCoverImageUrl}
           alt={`${title || "漫画"} 表紙`}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
           loading="lazy"
           decoding="async"
           onError={() => setImageFailed(true)}
