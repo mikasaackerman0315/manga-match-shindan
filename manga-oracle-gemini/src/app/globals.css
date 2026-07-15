@@ -135,6 +135,31 @@ img {
     background: var(--accent);
   }
 
+  .site-nav-cta {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    padding-inline: 18px;
+    color: var(--surface);
+    background: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color 160ms ease;
+  }
+
+  .site-nav-cta:hover,
+  .site-nav-cta.is-active {
+    background: var(--accent-hover);
+  }
+
+  .profile-menu[open] > summary {
+    border-color: rgb(166 61 64 / 0.45);
+    color: var(--accent);
+    background: #fffafa;
+  }
+
   .icon-button {
     display: grid;
     width: 40px;

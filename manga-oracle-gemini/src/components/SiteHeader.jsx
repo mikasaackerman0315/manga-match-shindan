@@ -5,20 +5,15 @@ import {
   DiagnosisIcon,
   HomeIcon,
   LibraryIcon,
-  RankingIcon,
   SearchIcon,
-  ThemeIcon,
   UserIcon,
 } from "./UiIcons";
 
 const navItems = [
-  { key: "home", label: "ホーム", href: "/" },
   { key: "diagnosis", label: "診断する", href: "/?start=1" },
   { key: "manga", label: "漫画を探す", href: "/manga" },
-  { key: "themes", label: "テーマから探す", href: "/themes" },
+  { key: "themes", label: "テーマ", href: "/themes" },
   { key: "ranking", label: "ランキング", href: "/trending-manga" },
-  { key: "watchlist", label: "保存リスト", href: "/watchlist" },
-  { key: "profile", label: "好みプロフィール", href: "/profile" },
 ];
 
 const mobileItems = [
@@ -40,7 +35,7 @@ export function LogoMark({ className = "h-10 w-10" }) {
 }
 
 function DesktopNavItem({ item, active, onStartQuiz }) {
-  const className = `site-nav-link ${active === item.key ? "is-active" : ""}`;
+  const className = `${item.key === "diagnosis" ? "site-nav-cta" : "site-nav-link"} ${active === item.key ? "is-active" : ""}`;
   if (item.key === "diagnosis" && onStartQuiz) {
     return <button type="button" onClick={onStartQuiz} className={className}>{item.label}</button>;
   }
@@ -75,15 +70,25 @@ export default function SiteHeader({ active = "home", language = "ja", setLangua
 
           <div className="flex shrink-0 items-center gap-1.5">
             <a href="/manga" className="icon-button hidden sm:grid" aria-label="漫画を検索"><SearchIcon /></a>
-            <a href="/profile" className="icon-button" aria-label="好みプロフィール"><UserIcon /></a>
-            <div className="hidden items-center rounded-lg border border-[var(--border)] bg-white p-0.5 xl:flex">
-              {setLanguage ? (
-                <>
-                  <button type="button" onClick={() => setLanguage("ja")} className={`language-button ${language === "ja" ? "is-active" : ""}`}>JA</button>
-                  <button type="button" onClick={() => setLanguage("en")} className={`language-button ${language === "en" ? "is-active" : ""}`}>EN</button>
-                </>
-              ) : <span className="px-2 text-[10px] font-semibold text-[var(--text-secondary)]">JA</span>}
-            </div>
+            <a href="/watchlist" className="icon-button hidden sm:grid" aria-label="保存リスト"><BookmarkIcon /></a>
+            <details className="profile-menu relative">
+              <summary className="icon-button list-none [&::-webkit-details-marker]:hidden" aria-label="プロフィールメニュー"><UserIcon /></summary>
+              <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-52 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow-md)]">
+                <a href="/profile" className="flex min-h-10 items-center rounded-[8px] px-3 text-sm font-semibold hover:bg-[var(--surface-subtle)]">好みプロフィール</a>
+                <a href="/watchlist" className="flex min-h-10 items-center rounded-[8px] px-3 text-sm font-semibold hover:bg-[var(--surface-subtle)] sm:hidden">保存リスト</a>
+                <div className="mt-1 flex items-center justify-between border-t border-[var(--border)] px-3 pt-2">
+                  <span className="text-xs text-[var(--text-secondary)]">表示言語</span>
+                  <div className="flex rounded-[8px] border border-[var(--border)] bg-white p-0.5">
+                    {setLanguage ? (
+                      <>
+                        <button type="button" onClick={() => setLanguage("ja")} className={`language-button ${language === "ja" ? "is-active" : ""}`}>JA</button>
+                        <button type="button" onClick={() => setLanguage("en")} className={`language-button ${language === "en" ? "is-active" : ""}`}>EN</button>
+                      </>
+                    ) : <span className="px-2 py-1 text-[10px] font-semibold text-[var(--text-secondary)]">JA</span>}
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </header>

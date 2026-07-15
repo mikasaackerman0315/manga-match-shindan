@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import MangaCover from "./MangaCover";
-import { trackEvent } from "./analytics";
 import SiteHeader from "../components/SiteHeader";
 import { ArrowRightIcon, CheckIcon, ClockIcon, DiagnosisIcon, SparklesIcon } from "../components/UiIcons";
 import { PageContainer, PrimaryButton, SecondaryButton, SectionHeader, TextLink } from "../components/UiPrimitives";
 
-const homeSans = "'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const homeSerif = "'Noto Serif JP', 'Cormorant Garamond', serif";
 
 const heroMangaSets = [
@@ -50,33 +48,6 @@ const heroCoverLayouts = [
   { className: "left-[81%] top-[8%] rotate-[4deg] z-30 scale-[0.8]", size: "hero" },
 ];
 
-const featureCards = [
-  {
-    icon: "aiSearch",
-    iconSrc: "/icons/manga/red/ai-search.svg",
-    title: "AI検索対応",
-    text: "データベースだけでなく、必要に応じてAI検索も使って候補を広げます。",
-  },
-  {
-    icon: "taste",
-    iconSrc: "/icons/manga/red/taste.svg",
-    title: "好み分析",
-    text: "ジャンル・読み味・苦手要素から、あなたの好みに近い作品を探します。",
-  },
-  {
-    icon: "matchScore",
-    iconSrc: "/icons/manga/red/match-score.svg",
-    title: "相性スコア",
-    text: "作品ごとに、あなたに合いそうな理由をスコアや文章で表示します。",
-  },
-  {
-    icon: "trialRead",
-    iconSrc: "/icons/manga/red/trial-read.svg",
-    title: "試し読みリンク",
-    text: "気になった作品をすぐに試し読み・購入ページへ移動できます。",
-  },
-];
-
 const exploreCards = [
   { href: "/completed-manga", title: "完結済みから探す", text: "最後まで一気に楽しみたい人へ", icon: "book", iconSrc: "/icons/manga/red/completed.svg" },
   { href: "/short-manga", title: "短く読める漫画", text: "短時間でサクッと読みたい人へ", icon: "clock", iconSrc: "/icons/manga/red/short-read.svg" },
@@ -86,14 +57,13 @@ const exploreCards = [
   { href: "/trending-manga", title: "アニメ化作品", text: "アニメから入りたい人へ", icon: "tv", iconSrc: "/icons/manga/red/anime.svg" },
 ];
 
-const themeCards = [
-  { href: "/battle-manga", title: "呪術廻戦好きにおすすめ", tone: "from-[#2b1010] to-[#8b1e1e]", iconSrc: "/icons/manga/white/curse.svg" },
-  { href: "/horror-manga", title: "進撃の巨人好きにおすすめ", tone: "from-[#241c16] to-[#6c3b2a]", iconSrc: "/icons/manga/white/titan.svg" },
-  { href: "/fantasy-manga", title: "ダークファンタジー", tone: "from-[#101828] to-[#334155]", iconSrc: "/icons/manga/white/dark-theme.svg" },
-  { href: "/emotional-manga", title: "泣ける漫画", tone: "from-[#6b4f2a] to-[#c58c43]", iconSrc: "/icons/manga/white/crying.svg" },
-  { href: "/short-manga", title: "短く読める漫画", tone: "from-[#2f3a2f] to-[#6b7f52]", iconSrc: "/icons/manga/white/short-theme.svg" },
-  { href: "/trending-manga", title: "アニメ化された漫画", tone: "from-[#17324d] to-[#4f7fa8]", iconSrc: "/icons/manga/white/anime-theme.svg" },
-  { href: "/adult", title: "18歳以上向け", tone: "from-[#1f1b1b] to-[#7f1d1d]", iconSrc: "/icons/manga/white/adult.svg" },
+const popularManga = [
+  { id: "dandadan", title: "ダンダダン", author: "龍幸伸", note: "怪異と青春" },
+  { id: "sakamoto_days", title: "SAKAMOTO DAYS", author: "鈴木祐斗", note: "アクション" },
+  { id: "frieren", title: "葬送のフリーレン", author: "山田鐘人 / アベツカサ", note: "ファンタジー" },
+  { id: "blue_lock", title: "ブルーロック", author: "金城宗幸 / ノ村優介", note: "スポーツ" },
+  { id: "the_apothecary_diaries", title: "薬屋のひとりごと", author: "日向夏 / ねこクラゲ", note: "ミステリー" },
+  { id: "gachiakuta", title: "ガチアクタ", author: "裏那圭", note: "ダークバトル" },
 ];
 
 function HomeBadge({ iconSrc, children, size = "feature", inverted = false }) {
@@ -159,37 +129,6 @@ function HeroVisual() {
   );
 }
 
-function FeatureCard({ feature }) {
-  return (
-    <div className="flex gap-4 border-t border-[var(--border)] py-5">
-      <div className="shrink-0">
-        <HomeBadge iconSrc={feature.iconSrc} />
-      </div>
-      <div>
-        <h3 className="mb-1 text-base font-semibold">{feature.title}</h3>
-        <p className="mb-0 text-sm leading-6 text-[var(--text-secondary)]">{feature.text}</p>
-      </div>
-    </div>
-  );
-}
-
-function ProfileCta() {
-  return (
-    <aside className="flex h-full flex-col justify-between gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 md:flex-row md:items-center">
-      <div className="flex items-start gap-4">
-        <HomeBadge iconSrc="/icons/manga/red/profile.svg" size="lg" inverted />
-        <div className="min-w-0">
-          <h2 className="mb-2 text-lg font-semibold">もっと細かく探したい方へ</h2>
-          <p className="mb-0 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
-            好みプロフィールを設定すると、漫画一覧をあなたとの相性順で表示できます。
-          </p>
-        </div>
-      </div>
-      <SecondaryButton as="a" href="/profile" className="shrink-0">好みを設定する<ArrowRightIcon className="h-4 w-4" /></SecondaryButton>
-    </aside>
-  );
-}
-
 export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--background)] text-[var(--text-primary)]">
@@ -199,12 +138,12 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
         <section className="border-b border-[var(--border)] bg-[var(--surface)]">
           <PageContainer className="grid min-h-[590px] items-center gap-8 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:py-12">
             <div className="max-w-[600px]">
-              <p className="page-eyebrow">MANGA MATCH DIAGNOSIS</p>
-              <h1 className="mb-6 font-serif text-[2.7rem] font-bold leading-[1.25] sm:text-6xl lg:text-[4.15rem]" style={{ fontFamily: homeSerif }}>
-                次に読む漫画を、<br /><span className="text-[var(--accent)]">3分で見つけよう</span>
+              <p className="page-eyebrow">次の一冊を探す</p>
+              <h1 className="mb-6 font-serif text-[2.7rem] font-bold leading-[1.25] sm:text-6xl lg:text-[3.8rem]" style={{ fontFamily: homeSerif }}>
+                次に読む漫画、<br /><span className="whitespace-nowrap text-[var(--accent)]">3分で見つけよう。</span>
               </h1>
               <p className="mb-7 max-w-xl text-[15px] leading-8 text-[var(--text-secondary)]">
-                いくつかの質問から読みたい気分や苦手な展開を整理し、あなたに合いそうな漫画を提案します。作品名が決まっていなくても大丈夫です。
+                好みや苦手な展開から、あなたに合う漫画を提案します。作品名が決まっていなくても大丈夫です。
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <PrimaryButton type="button" onClick={onStartQuiz} className="sm:min-w-[180px]">
@@ -223,17 +162,24 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
         </section>
 
         <PageContainer as="section" className="py-16">
-          <SectionHeader title="マンガマッチ診断でできること" description="探し方に迷ったときも、すでに好みが決まっているときも使えます。" />
-          <div className="grid gap-x-8 md:grid-cols-2">
-            {featureCards.map((feature) => (
-              <FeatureCard key={feature.title} feature={feature} />
+          <SectionHeader title="今読まれている漫画" description="話題作から、次に読みたい一冊を見つけられます。" action={<TextLink href="/trending-manga">ランキングを見る</TextLink>} />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {popularManga.map((manga) => (
+              <a key={manga.id} href={`/manga/${manga.id}`} className="group min-w-0">
+                <div className="flex justify-center overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors group-hover:border-[rgba(166,61,64,0.4)]">
+                  <MangaCover title={manga.title} id={manga.id} author={manga.author} size="large" />
+                </div>
+                <h2 className="mb-0 mt-3 line-clamp-2 text-sm font-semibold leading-6 group-hover:text-[var(--accent)]">{manga.title}</h2>
+                <p className="mb-0 mt-1 line-clamp-1 text-xs text-[var(--text-secondary)]">{manga.author}</p>
+                <span className="mt-2 inline-flex text-[11px] font-medium text-[var(--accent)]">{manga.note}</span>
+              </a>
             ))}
           </div>
         </PageContainer>
 
         <section className="border-y border-[var(--border)] bg-[var(--surface-subtle)] py-16">
           <PageContainer>
-            <SectionHeader title="人気の探し方" description="読みたい気分や条件から、気軽に候補を眺められます。" action={<TextLink href="/themes">テーマをすべて見る</TextLink>} />
+            <SectionHeader title="気分とテーマから探す" description="いま読みたい雰囲気から、候補を絞れます。" action={<TextLink href="/themes">テーマをすべて見る</TextLink>} />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {exploreCards.map((card) => (
                 <a
@@ -254,29 +200,8 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
         </section>
 
         <PageContainer as="section" className="py-16">
-          <SectionHeader title="おすすめテーマから探す" description="気になるテーマを選ぶと、編集部おすすめの作品をまとめて見られます。" />
-          <div className="flex gap-3 overflow-x-auto pb-3">
-              {themeCards.map((theme) => (
-                <a
-                  key={theme.title}
-                  href={theme.href}
-                  onClick={() => trackEvent("theme_article_click", { theme_slug: theme.href.replace("/", ""), theme_title: theme.title })}
-                  className="group flex min-h-[112px] min-w-[220px] items-center gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.38)]"
-                >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--text-primary)]">
-                    <img src={theme.iconSrc} alt="" className="h-6 w-6 object-contain" />
-                  </span>
-                  <h3 className="min-w-0 flex-1 text-sm font-semibold leading-6">{theme.title}</h3>
-                  <ArrowRightIcon className="h-4 w-4 shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--accent)]" />
-                </a>
-              ))}
-          </div>
-        </PageContainer>
-
-        <PageContainer as="section" className="grid gap-8 pb-16 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <SectionHeader title="診断はかんたん3ステップ" />
-            <div className="grid gap-6 sm:grid-cols-3">
+          <SectionHeader title="診断はかんたん3ステップ" description="質問を選び、答えて、気になる作品を保存するだけです。" />
+          <div className="grid gap-6 sm:grid-cols-3">
               {[
                 { icon: <DiagnosisIcon />, n: "01", title: "診断を選ぶ", text: "手軽なシンプル診断か、詳しいこだわり診断を選びます。" },
                 { icon: <ClockIcon />, n: "02", title: "質問に答える", text: "気分や好み、避けたい要素を選びます。" },
@@ -288,9 +213,7 @@ export default function HomePageV2({ language, setLanguage, onStartQuiz }) {
                   <p className="mb-0 text-sm leading-6 text-[var(--text-secondary)]">{step.text}</p>
                 </div>
               ))}
-            </div>
           </div>
-          <ProfileCta />
         </PageContainer>
 
         <footer className="border-t border-[var(--border)] py-8 text-center text-xs leading-6 text-[var(--text-secondary)]">
