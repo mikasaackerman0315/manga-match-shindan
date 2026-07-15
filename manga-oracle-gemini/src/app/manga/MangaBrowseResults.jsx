@@ -67,7 +67,7 @@ function QuickEntryCards() {
   );
 }
 
-export default function MangaBrowseResults({ items, startIndex, pageType, currentPage, totalPages, showQuickLinks = false }) {
+export default function MangaBrowseResults({ items, pageType, currentPage, totalPages, showQuickLinks = false }) {
   const [sortMode, setSortMode] = useState("default");
 
   return (
@@ -80,7 +80,7 @@ export default function MangaBrowseResults({ items, startIndex, pageType, curren
         </div>
       )}
 
-      <ProfileAwareMangaGrid items={items} startIndex={startIndex} pageType={pageType} sortMode={sortMode} />
+      <ProfileAwareMangaGrid items={items} pageType={pageType} sortMode={sortMode} />
     </>
   );
 }

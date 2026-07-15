@@ -161,21 +161,17 @@ function compareBySortMode(a, b, sortMode) {
   return a.originalIndex - b.originalIndex;
 }
 
-function MangaCard({ manga, index, pageType, matchScore }) {
+function MangaCard({ manga, pageType, matchScore }) {
   const cover = getMangaCoverForItem(manga);
   const title = manga.title_ja || manga.title_en || manga.id;
-  const description = manga.desc_ja || manga.desc_en || "マンガマッチ診断のデータベースに登録されている漫画です。";
   const tags = (manga.tags || []).slice(0, 2).map((tag) => tagLabels[tag]).filter(Boolean);
 
   return (
-    <article className="group relative min-h-[244px] overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[rgba(166,61,64,0.35)]">
+    <article className="group relative overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--shadow-sm)] transition-colors hover:border-[rgba(166,61,64,0.35)]">
       <a href={`/manga/${manga.id}`} className="absolute inset-0 z-0" aria-label={`${title}の詳細を見る`} />
-      <WatchLaterButton item={manga} sourceContext="漫画一覧" compact iconOnly className="pointer-events-auto absolute right-3 top-3 z-20" />
-      <div className="pointer-events-none relative z-10 flex gap-4 pr-10">
-        <div className="relative shrink-0">
-          <div className="absolute -left-2 -top-2 z-10 rounded-[8px] bg-[var(--accent)] px-2 py-1 text-xs font-semibold text-white">
-            {String(index + 1).padStart(2, "0")}
-          </div>
+      <WatchLaterButton item={manga} sourceContext="漫画一覧" compact iconOnly className="pointer-events-auto absolute right-5 top-5 z-20 bg-white/95 shadow-sm" />
+      <div className="pointer-events-none relative z-10">
+        <div className="overflow-hidden rounded-[8px] bg-[var(--surface-subtle)]">
           <MangaCover
             title={title}
             mangaId={manga.id}
@@ -184,19 +180,17 @@ function MangaCard({ manga, index, pageType, matchScore }) {
             coverProductUrl={cover?.coverProductUrl}
             coverImageSource={cover?.coverImageSource}
             verified={cover?.coverImageVerified}
-            size="medium"
+            size="card"
             pageType={pageType}
           />
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="line-clamp-2 text-lg font-semibold leading-snug transition-colors group-hover:text-[var(--accent)]" style={{ fontFamily: browseSerif }}>
-              {title}
-            </h2>
-          </div>
-          <p className="mt-1 line-clamp-1 text-[11px] font-medium text-[var(--text-secondary)]">
-            {manga.author} / {statusLabel[manga.status] || manga.status || "不明"}
-            {manga.volumes ? ` / ${manga.volumes}巻` : ""}
+        <div className="min-w-0 px-1 pb-1 pt-4">
+          <h2 className="line-clamp-2 text-lg font-semibold leading-snug transition-colors group-hover:text-[var(--accent)]" style={{ fontFamily: browseSerif }}>
+            {title}
+          </h2>
+          <p className="mt-2 line-clamp-1 text-xs font-medium text-[var(--text-secondary)]">{manga.author}</p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {statusLabel[manga.status] || manga.status || "不明"}{manga.volumes ? ` ・ ${manga.volumes}巻` : ""}
           </p>
           {matchScore > 0 && (
             <p className="mt-2 text-[11px] font-semibold text-[var(--accent)]">プロフィール相性 +{matchScore}</p>
@@ -208,14 +202,13 @@ function MangaCard({ manga, index, pageType, matchScore }) {
               ))}
             </div>
           )}
-          <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
         </div>
       </div>
     </article>
   );
 }
 
-export default function ProfileAwareMangaGrid({ items, startIndex, pageType, sortMode = "default" }) {
+export default function ProfileAwareMangaGrid({ items, pageType, sortMode = "default" }) {
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
@@ -249,9 +242,9 @@ export default function ProfileAwareMangaGrid({ items, startIndex, pageType, sor
           あなた向け順を使うには、好みプロフィールを設定してください。
         </div>
       )}
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {sortedItems.map(({ manga, originalIndex, score }, displayIndex) => (
-          <MangaCard key={`${manga.id}-${originalIndex}`} manga={manga} index={startIndex + displayIndex} pageType={pageType} matchScore={sortMode === "profile" ? score : 0} />
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-5">
+        {sortedItems.map(({ manga, originalIndex, score }) => (
+          <MangaCard key={`${manga.id}-${originalIndex}`} manga={manga} pageType={pageType} matchScore={sortMode === "profile" ? score : 0} />
         ))}
       </div>
     </div>

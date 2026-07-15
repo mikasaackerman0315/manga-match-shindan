@@ -42,7 +42,7 @@ function trackAffiliateClick({ title, store, intent, pageType }) {
   }
 }
 
-export default function StoreLinks({ title, compact = false, pageType = "diagnosis_result" }) {
+export default function StoreLinks({ title, compact = false, detail = false, pageType = "diagnosis_result" }) {
   const [pressed, setPressed] = useState("");
   const links = makeLinks(title);
   const rel = "nofollow sponsored noopener noreferrer";
@@ -76,6 +76,46 @@ export default function StoreLinks({ title, compact = false, pageType = "diagnos
   const clickHandlers = (store, intent) => ({
     onClick: () => trackAffiliateClick({ title, store, intent, pageType }),
   });
+
+  if (detail) {
+    const detailLinkClass = "flex min-h-11 items-center justify-center rounded-[8px] border px-4 text-sm font-semibold transition-colors";
+
+    return (
+      <div className="mt-0 w-full space-y-3">
+        <a
+          href={links.booklivePreview}
+          target="_blank"
+          rel={rel}
+          className={`${detailLinkClass} border-[var(--accent)] bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]`}
+          {...pressHandlers("booklive-preview")}
+          {...clickHandlers("booklive", "preview")}
+        >
+          試し読みを探す
+        </a>
+        <a
+          href={links.amazonKindle}
+          target="_blank"
+          rel={rel}
+          className={`${detailLinkClass} border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]`}
+          {...pressHandlers("amazon-kindle")}
+          {...clickHandlers("amazon", "kindle")}
+        >
+          電子書籍で読む
+        </a>
+        <details className="group rounded-[8px] border border-[var(--border)] bg-white">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            購入先を見る
+            <span className="text-[var(--text-secondary)] transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="grid gap-2 border-t border-[var(--border)] p-3 sm:grid-cols-3">
+            <a href={links.amazonPaper} target="_blank" rel={rel} className={`${detailLinkClass} border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)]`} {...pressHandlers("amazon-paper")} {...clickHandlers("amazon", "paper")}>Amazonで紙の本を探す</a>
+            <a href={links.rakutenBooks} target="_blank" rel={rel} className={`${detailLinkClass} border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)]`} {...pressHandlers("rakuten-books")} {...clickHandlers("rakuten", "books")}>楽天ブックスで探す</a>
+            <a href={links.rakutenSet} target="_blank" rel={rel} className={`${detailLinkClass} border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--accent)]`} {...pressHandlers("rakuten-set")} {...clickHandlers("rakuten", "set")}>楽天で全巻を探す</a>
+          </div>
+        </details>
+      </div>
+    );
+  }
 
   if (compact) {
     return (

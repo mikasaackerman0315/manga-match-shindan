@@ -361,7 +361,7 @@ function PopularChip({ item }) {
   );
 }
 
-function ThemeCard({ theme, index, tone }) {
+function ThemeCard({ theme, tone }) {
   const toneClass = {
     red: "from-[#fff4f0] via-white to-[#ffe5df] text-[#c0392b]",
     blue: "from-[#f4fbff] via-white to-[#e4f4ff] text-[#3f8bb9]",
@@ -383,11 +383,10 @@ function ThemeCard({ theme, index, tone }) {
         <LineIcon type={theme.slug === "horror" ? "ghost" : theme.slug === "mystery" ? "search" : theme.slug === "sports" ? "ball" : theme.slug === "workplace" ? "case" : "openBook"} className="h-32 w-32" />
       </div>
       <div className="relative flex h-full flex-col">
-        <div className="mb-5 text-xs font-semibold text-[var(--accent)]">{String(index + 1).padStart(2, "0")}</div>
         <h3 className="mb-3 text-2xl font-semibold text-[var(--text-primary)]">{theme.label}</h3>
         <p className="mb-4 max-w-[17rem] text-sm leading-7 text-[var(--text-secondary)]">{theme.lead}</p>
         <div className="mt-auto flex flex-wrap gap-2">
-          {theme.items.slice(0, 3).map((item) => (
+          {theme.items.slice(0, 2).map((item) => (
             <span key={item.title} className="ui-tag bg-[var(--surface-subtle)]">
               {item.title.length > 9 ? `${item.title.slice(0, 9)}…` : item.title}
             </span>
@@ -402,7 +401,7 @@ function ThemeCard({ theme, index, tone }) {
   );
 }
 
-function ArticleMiniCard({ article, index }) {
+function ArticleMiniCard({ article }) {
   return (
     <TrackedArticleLink
       href={article.href}
@@ -410,8 +409,7 @@ function ArticleMiniCard({ article, index }) {
       sourcePath="/themes"
       className="group flex min-h-[220px] flex-col rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.35)]"
     >
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div className="text-xs font-extrabold text-[#c0392b]">{String(index + 1).padStart(2, "0")}</div>
+      <div className="mb-4 flex items-start justify-end gap-4">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#c0392b]/8 text-[#c0392b]">
           <LineIcon type={article.icon} className="h-6 w-6" />
         </div>
@@ -431,7 +429,7 @@ function ArticleMiniCard({ article, index }) {
   );
 }
 
-function GenreCard({ article, index }) {
+function GenreCard({ article }) {
   return (
     <TrackedArticleLink
       href={article.href}
@@ -439,8 +437,7 @@ function GenreCard({ article, index }) {
       sourcePath="/themes"
       className="group min-h-[210px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[rgba(166,61,64,0.35)]"
     >
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div className="text-xs font-extrabold text-[#c0392b]">{String(index + 1).padStart(2, "0")}</div>
+      <div className="mb-4 flex items-start justify-end gap-4">
         <div className="grid h-12 w-12 place-items-center rounded-full bg-[#c0392b]/8 text-[#c0392b]">
           <LineIcon type={article.icon} className="h-6 w-6" />
         </div>
@@ -498,7 +495,7 @@ export default function ThemesPage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="/?start=1" className="rounded-[7px] bg-[#c0392b] px-8 py-3.5 text-center text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(192,57,43,0.18)] transition-colors hover:bg-[#a93226]">
-                  AI診断で探す →
+                  漫画診断で探す →
                 </a>
                 <a href="/manga" className="rounded-[7px] border border-[#c0392b]/35 bg-white px-8 py-3.5 text-center text-sm font-extrabold transition-colors hover:border-[#c0392b] hover:text-[#c0392b]">
                   漫画一覧を見る →
@@ -522,7 +519,7 @@ export default function ThemesPage() {
             <SectionHeading title={section.title} description={section.description} />
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
               {section.slugs.map((slug, index) => (
-                <ThemeCard key={slug} theme={themeBySlug[slug]} index={index} tone={section.tones[index]} />
+                <ThemeCard key={slug} theme={themeBySlug[slug]} tone={section.tones[index]} />
               ))}
             </div>
           </section>
@@ -531,8 +528,8 @@ export default function ThemesPage() {
         <section className="page-container pb-14">
           <SectionHeading title="目的・条件から探す" description="完結済み、トレンド、初心者向けなど、条件がはっきりしている人向けです。" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {purposeArticles.map((article, index) => (
-              <ArticleMiniCard key={article.href} article={article} index={index} />
+            {purposeArticles.map((article) => (
+              <ArticleMiniCard key={article.href} article={article} />
             ))}
           </div>
         </section>
@@ -540,8 +537,8 @@ export default function ThemesPage() {
         <section className="page-container pb-14">
           <SectionHeading title="ジャンルから探す" description="バトル、ミステリー、スポーツ、仕事漫画など、定番ジャンルから選べます。" />
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {genreArticles.map((article, index) => (
-              <GenreCard key={article.href} article={article} index={index} />
+            {genreArticles.map((article) => (
+              <GenreCard key={article.href} article={article} />
             ))}
           </div>
         </section>
@@ -554,7 +551,7 @@ export default function ThemesPage() {
             <div>
               <h2 className="mb-3 text-center text-2xl font-extrabold md:text-left">迷ったら、診断であなたに合う漫画を探せます。</h2>
               <p className="text-center text-sm font-medium leading-7 text-black/65 md:text-left">
-                いくつかの質問に答えるだけで、AIがあなたにぴったりの漫画を提案します。苦手な展開や読みたい雰囲気も伝えられます。
+                いくつかの質問に答えるだけで、好みや苦手な展開に近い漫画を提案します。読みたい雰囲気も伝えられます。
               </p>
             </div>
             <a href="/?start=1" className="rounded-[7px] bg-[#c0392b] px-8 py-3.5 text-center text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(192,57,43,0.18)] transition-colors hover:bg-[#a93226]">

@@ -1444,7 +1444,7 @@ function FeatureCard({ item, section, index }) {
       <h3 className="mb-1 text-lg font-semibold leading-tight">{item.title}</h3>
       <p className="mb-3 text-[11px] font-medium leading-5 text-[var(--text-secondary)]">{item.author}</p>
       <div className="mb-3 flex flex-wrap gap-1">
-        {getTags(section, item).slice(0, 3).map((tag) => <TrendPill key={tag}>{tag}</TrendPill>)}
+        {getTags(section, item).slice(0, 2).map((tag) => <TrendPill key={tag}>{tag}</TrendPill>)}
       </div>
       <p className="mb-4 line-clamp-3 text-sm leading-7 text-[var(--text-secondary)]">{getSynopsis(item)}</p>
       <TrackedArticleLink href={mangaHref(item)} label={`${item.title} 詳しく見る`} sourcePath="/trending-manga" className="mt-auto inline-flex w-fit items-center gap-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]">
@@ -1466,7 +1466,7 @@ function ListItemRow({ item, section, index }) {
         <p className="line-clamp-1 text-xs font-semibold text-black/50">{item.author}</p>
         <p className="line-clamp-1 text-xs leading-5 text-black/62">{getSynopsis(item)}</p>
         <div className="mt-1 flex flex-wrap gap-1">
-          {getTags(section, item).slice(0, 3).map((tag) => <TrendPill key={tag}>{tag}</TrendPill>)}
+          {getTags(section, item).slice(0, 2).map((tag) => <TrendPill key={tag}>{tag}</TrendPill>)}
         </div>
       </div>
       <span className="text-xl text-black/45 transition-colors group-hover:text-[#c0392b]">›</span>
@@ -1511,11 +1511,11 @@ function CtaPanel() {
         <path d="M90 50v58M46 48c12 2 22 6 34 14M134 48c-12 2-22 6-34 14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       </svg>
       <div className="flex-1">
-        <h2 className="text-2xl font-black">話題作が多すぎて迷ったら、AI診断で探してみよう</h2>
-        <p className="mt-2 text-sm font-medium leading-7 text-black/60">あなたの好みや気分に合う漫画を、AIが候補として提案します。</p>
+        <h2 className="text-2xl font-black">話題作が多すぎて迷ったら、漫画診断で探してみよう</h2>
+        <p className="mt-2 text-sm font-medium leading-7 text-black/60">好みや気分に近い漫画を、質問への回答から絞り込めます。</p>
       </div>
-      <TrackedArticleLink href="/?start=1" label="AI診断を始める" sourcePath="/trending-manga" className="inline-flex min-w-[280px] items-center justify-center rounded-[6px] bg-[#c0392b] px-8 py-4 text-sm font-black text-white shadow-[0_12px_24px_rgba(192,57,43,0.22)] transition-colors hover:bg-[#a92f23]">
-        AI診断を始める →
+      <TrackedArticleLink href="/?start=1" label="漫画診断を始める" sourcePath="/trending-manga" className="inline-flex min-w-[280px] items-center justify-center rounded-[6px] bg-[#c0392b] px-8 py-4 text-sm font-black text-white shadow-[0_12px_24px_rgba(192,57,43,0.22)] transition-colors hover:bg-[#a92f23]">
+        漫画診断を始める →
       </TrackedArticleLink>
     </section>
   );

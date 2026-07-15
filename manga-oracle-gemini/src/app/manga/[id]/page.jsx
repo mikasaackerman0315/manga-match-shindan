@@ -226,16 +226,8 @@ export default async function MangaDetailPage({ params }) {
 
                 <p className="mt-5 max-w-3xl text-base leading-8 text-black/80">{manga.desc_ja || manga.desc_en}</p>
 
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <details className="group relative sm:min-w-[190px]">
-                    <summary className="inline-flex min-h-[44px] w-full cursor-pointer list-none items-center justify-center gap-2 rounded-lg bg-[#c0392b] px-6 text-sm font-black text-white shadow-[0_12px_28px_rgba(192,57,43,0.22)] transition-colors hover:bg-[#a92f23] [&::-webkit-details-marker]:hidden">
-                      読む・探す
-                      <span className="transition-transform group-open:rotate-90">→</span>
-                    </summary>
-                    <div className="mt-3 rounded-xl border border-[#c0392b]/20 bg-white p-3 shadow-[0_18px_42px_rgba(0,0,0,0.12)] sm:absolute sm:left-0 sm:top-full sm:z-50 sm:w-[320px]">
-                      <StoreLinks title={title} compact pageType="seo_article" />
-                    </div>
-                  </details>
+                <div className="mt-6 grid gap-3">
+                  <StoreLinks title={title} detail pageType="seo_article" />
                   <WatchLaterButton item={manga} sourceContext="manga_detail" className="min-h-[44px] justify-center rounded-lg bg-white px-6" />
                 </div>
               </div>
